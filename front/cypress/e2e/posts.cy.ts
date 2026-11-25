@@ -45,6 +45,8 @@ describe('Articles', () => {
     const verifierOrdre = (premier: string, second: string) =>
       cy.get('app-post-card h2').should(($titres) => {
         const titres = [...$titres].map((titre) => titre.textContent?.trim());
+        // Les deux articles doivent être affichés : sans cela, indexOf vaudrait -1 et l'ordre serait faux
+        expect(titres, 'articles du fil').to.include.members([premier, second]);
         expect(titres.indexOf(premier), `« ${premier} » avant « ${second} »`).to.be.lessThan(
           titres.indexOf(second),
         );

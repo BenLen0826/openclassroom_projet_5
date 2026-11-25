@@ -11,8 +11,8 @@ const NOT_FOUND = 'Article introuvable.';
 const LOAD_ERROR = "Impossible de charger l'article. Réessayez plus tard.";
 
 /**
- * Page d'un article (sans mise en forme avant l'étape 6). Les commentaires sont gérés
- * par `CommentSection`. Les données ne servent qu'à cette page : pas de store.
+ * Page d'un article. Les commentaires sont gérés par `CommentSection`.
+ * Les données ne servent qu'à cette page : pas de store.
  */
 @Component({
   selector: 'app-post-detail',
