@@ -39,3 +39,5 @@ Les données de départ d'un test (compte connecté, abonnement, articles) sont 
 | 2 | `front/` | `npm start` | Lance le front sur `http://localhost:4200` |
 | 3 | `front/` | `npm run cypress:run` | Lance tous les tests dans Chrome, sans interface, et affiche le résultat |
 | 3 (variante) | `front/` | `npm run cypress:open` | Ouvre l'interface de Cypress pour lancer et suivre les tests pas à pas |
+
+**Garde-fou** : avant chaque fichier de test, `cypress/support/e2e.ts` vérifie que l'API qui répond porte l'en-tête `X-MDD-Profile: e2e` (ajouté seulement par l'API de test). Si c'est l'API normale, sur la base MySQL, tous les tests s'arrêtent avant d'écrire quoi que ce soit.
