@@ -1,5 +1,7 @@
 # MDD (Monde de Dév)
 
+Utilisateurs : voir la [FAQ](JUSTIFICATION_CHOIX_TECHNIQUES.md#41-faq-utilisateur) (utilisation de l'application, erreurs courantes et solutions).
+
 ## Back
 
 API Spring Boot 4.1 (Java 21), dans le dossier `back/`.

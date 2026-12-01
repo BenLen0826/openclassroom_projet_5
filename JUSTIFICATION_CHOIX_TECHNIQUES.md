@@ -961,10 +961,52 @@ Pendant le développement, chaque tranche a été relue par un relecteur indépe
 
 ### 4.1 FAQ utilisateur
 
-**À compléter** une fois les fonctionnalités livrées.
+FAQ destinée aux utilisateurs de MDD. Les libellés entre guillemets sont ceux de l'application.
 
-**Q :** …
-**R :** …
+#### Utiliser MDD
+
+**Comment créer un compte ?**
+Sur la page d'accueil, cliquez sur « S'inscrire », puis renseignez un nom d'utilisateur, une adresse e-mail et un mot de passe. Vous êtes connecté directement et arrivez sur votre fil d'actualité.
+
+**Comment me connecter ?**
+Sur la page d'accueil, cliquez sur « Se connecter ». Vous pouvez saisir au choix votre e-mail ou votre nom d'utilisateur, puis votre mot de passe.
+
+**Dois-je me reconnecter à chaque visite ?**
+Non : la connexion est gardée pendant 7 jours, même après la fermeture du navigateur. Pour vous déconnecter, cliquez sur « Se déconnecter » dans l'en-tête (dans le menu ☰ sur mobile).
+
+**Comment suivre un thème ?**
+Ouvrez « Thèmes » et cliquez sur « S'abonner ». Le bouton devient « Déjà abonné » et les articles de ce thème apparaissent dans votre fil.
+
+**Comment ne plus suivre un thème ?**
+Ouvrez votre profil (icône en haut à droite) : la liste « Abonnements » propose « Se désabonner » pour chaque thème.
+
+**Comment trier mon fil ?**
+Dans « Articles », le bouton « Trier par » alterne entre le plus récent d'abord (↓, par défaut) et le plus ancien d'abord (↑).
+
+**Comment publier un article ?**
+Dans « Articles », cliquez sur « Créer un article », choisissez un thème, puis saisissez un titre et un contenu. L'auteur et la date sont ajoutés automatiquement.
+
+**Comment commenter un article ?**
+Ouvrez l'article, écrivez dans la zone « Écrivez ici votre commentaire », puis cliquez sur l'icône d'envoi.
+
+**Comment modifier mon profil ?**
+Dans votre profil, modifiez le nom d'utilisateur, l'e-mail ou le mot de passe, puis cliquez sur « Sauvegarder ». Laissez le mot de passe vide pour garder l'actuel.
+
+#### Erreurs courantes et solutions
+
+| Message ou situation | Cause | Solution |
+|----------------------|-------|----------|
+| « Le mot de passe doit contenir entre 8 et 72 caractères, dont un chiffre, une minuscule, une majuscule et un caractère spécial. » | Mot de passe trop simple | Ajouter ce qui manque, par exemple `Monde2Dev!` |
+| « Cet e-mail est déjà utilisé. » / « Ce nom d'utilisateur est déjà utilisé. » | Un compte existe déjà avec cette valeur | Se connecter avec ce compte, ou choisir une autre valeur |
+| « Identifiant ou mot de passe incorrect. » | Faute de frappe ou mauvais compte | Vérifier la saisie (majuscules comprises) ; l'identifiant peut être l'e-mail ou le nom d'utilisateur |
+| Retour soudain à la page de connexion | Connexion expirée (après 7 jours) | Se reconnecter |
+| « Aucun article pour l'instant. Abonnez-vous à des thèmes pour remplir votre fil. » | Aucun abonnement, ou aucun article dans vos thèmes | S'abonner à des thèmes depuis « Thèmes » |
+| « Impossible de charger… Réessayez plus tard. » / « Une erreur est survenue. Réessayez plus tard. » | Serveur momentanément indisponible | Recharger la page un peu plus tard |
+| « Le contenu ne doit pas dépasser 20 000 caractères. » | Texte trop long | Raccourcir le texte ou le répartir en plusieurs articles |
+
+#### Ce que MDD ne permet pas encore
+
+Cette première version ne propose pas la réinitialisation d'un mot de passe oublié, la modification ou la suppression d'un article ou d'un commentaire, ni la suppression de son compte.
 
 ### 4.2 Supervision et tâches déléguées à l'IA
 
@@ -998,6 +1040,7 @@ Pendant le développement, chaque tranche a été relue par un relecteur indépe
 | Étape 7, nettoyage du code (`feature/nettoyage-code`) : suppression des doublons, indentation, Javadoc, code mort | Claude Code (méthode superpowers : état des lieux, plan, tests, contrôles de détection) | Appliquer la recommandation des directives de l'étape 7 : « nettoyer le code : suppression des doublons, indentation, commentaires Javadoc » | État des lieux présenté à l'utilisateur avant le plan (l'outil de détection automatique des doublons, `jscpd`, a été bloqué : recherche faite à la main). Doublons : identifiant de l'utilisateur connecté lu à 8 endroits → `CurrentUser.id(jwt)` ; 4 gestionnaires d'erreurs `401` / `404` identiques → 2 ; même fonction `errorFor` dans 3 composants → `fieldError` ; un 4ᵉ exemplaire (commentaire), oublié par l'IA, relevé par la relecture indépendante et mis en commun. Doublon relevé ensuite par la relecture et traité à la demande de l'utilisateur : recherche de l'utilisateur connecté répétée dans 4 services (+ 2 vérifications d'existence) → `UserLookup` ; méthodes statiques plutôt que des méthodes `default` du repository, pour que les tests unitaires des services (doublures Mockito) restent valables sans modification. Indentation : `main.ts` (Prettier) ; tabulations des 2 classes générées par Spring Initializr. Javadoc : périmètre recommandé par l'IA et validé par l'utilisateur (toutes les classes, méthodes publiques des contrôleurs, services et configurations, sans les constructeurs évidents) ; 47 éléments sans Javadoc recensés par un script, 0 à la fin ; génération `javadoc:javadoc` sans erreur ni avertissement ; une Javadoc inexacte de l'IA corrigée en relisant le code (`PasswordValidator` accepte une valeur absente, pas une valeur vide). Code mort (hors directives, signalé à l'utilisateur qui a décidé de le supprimer) : `.field__hint` et `--border-width-lg`. **Aucun changement de comportement** : tests existants inchangés (seuls les appels d'un test unitaire aux méthodes fusionnées ont été renommés) ; contrôle de détection sur la fonction partagée. Relecture indépendante : comportement inchangé confirmé (gestionnaires fusionnés, `CurrentUser`, `fieldError`) ; quelques phrases de Javadoc imprécises corrigées (routes publiques en `POST` seulement, `id` renvoyé par le profil, décodeur appelé seulement si un token est présent, `@throws` manquant) ; noms de tests alignés sur les méthodes fusionnées. Résultat : 168 tests back, 169 tests front, 12 tests e2e verts |
 | Étape 7, rapports (`feature/rapports`) : rapport de tests (§3.1), audit Lighthouse (§3.2), revue technique (§3.3) | Claude Code (méthode superpowers : plan, mesures, audit indépendant, contrôles de détection) | Produire le rapport de tests et le rapport de revue technique demandés par les directives de l'étape 7 | Emplacement (§3 de ce document), audit Lighthouse (demandé par le modèle du document, pas par les directives de l'étape 7) et méthode de revue choisis par l'utilisateur. Chaque chiffre vient d'une commande lancée pendant la tranche (tests, couverture, Lighthouse sur le build de production ; pages connectées auditées sur l'API de test H2, jamais MySQL). Audit indépendant par un relecteur IA distinct ; chaque constat vérifié dans le code. **Un constat de l'audit était faux** (limite de 20 000 caractères jugée trop grande pour la colonne `TEXT` : l'audit comptait 4 octets par caractère alors que `@Size` compte en UTF-16) : vérifié en Java, présenté à l'utilisateur qui a gardé la limite ; seul le commentaire du code a été corrigé. Corrections choisies par l'utilisateur parmi les constats : seuils de couverture bloquants (front, branches du back), garde-fou des tests e2e contre la base MySQL, test du tri strict, commentaire périmé ; seuils de couverture proposés par l'IA, non demandés. Contrôles de détection : seuils volontairement trop hauts → échec ; garde-fou faussé → 0 test exécuté. Points non corrigés listés en §3.3 |
 | Étape 7, documentation de l'API (`feature/documentation-api`) : groupes, descriptions et codes de réponse des 12 routes dans Swagger UI, description générale de l'API, tableau des endpoints et accès à Swagger dans le README | Claude Code (méthode superpowers : approches comparées, conception validée) | Répondre à « API documentée » (directives) et à « chaque endpoint documenté dans le README » (étape 7) ; Swagger conseillé à l'utilisateur | Approche choisie par l'utilisateur parmi trois (annotations springdoc, Javadoc réutilisée, fichier `openapi.yaml` écrit à la main) ; test automatique de la spécification proposé par l'IA, refusé par l'utilisateur (non demandé). Codes de chaque route relevés dans les contrôleurs et `GlobalExceptionHandler` avant d'écrire. **Défaut trouvé en relisant la spécification générée** (`/v3/api-docs`, API de test sur H2) : springdoc attribuait aux erreurs le format de la réponse réussie (un 404 annoncé comme renvoyant un article) → format `ProblemDetail` ou corps vide déclaré pour chaque erreur, puis spécification relue route par route. Champs du tableau du README comparés à ceux de la spécification. Aucun changement de comportement : `clean verify` OK, 168 tests back, couverture inchangée |
+| Étape 7, FAQ utilisateur (`feature/faq`) : cas d'usage, erreurs courantes et solutions, limites de la version | Claude Code | Répondre à la directive de l'étape 7 (« FAQ : cas d'usage, erreurs courantes et solutions ») | Structure validée par l'utilisateur ; partie « Ce que MDD ne permet pas encore » proposée par l'IA (non demandée), gardée par l'utilisateur en version courte. Messages, libellés des boutons et redirections relevés dans le code du front et du back plutôt que de mémoire (ex. « Se désabonner » dans le profil, arrivée sur le fil après l'inscription, retour à la connexion sur un `401`) |
 
 ---
 
