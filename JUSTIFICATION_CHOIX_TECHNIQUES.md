@@ -34,6 +34,7 @@
    - [Annexe A — Captures d'écran](#annexe-a--captures-décran)
    - [Annexe B — Analyse des maquettes et des besoins front-end](#annexe-b--analyse-des-maquettes-et-des-besoins-front-end)
      - [B.1 Écrans et spécifications](#b1-écrans-et-lien-avec-les-spécifications) · [B.2 Navigation et mise en page](#b2-navigation-et-mise-en-page) · [B.3 Composants](#b3-composants-front-end-identifiés) · [B.4 Données nécessaires](#b4-données-nécessaires-impact-sur-le-modèle-et-lapi) · [B.5 Points non précisés](#b5-points-non-précisés-par-la-maquette-à-trancher-sans-ajouter-de-fonctionnalité)
+   - [Annexe C — Définition des données](#annexe-c--définition-des-données)
    - [Annexe F — Analyse du code existant](#annexe-f--analyse-du-code-existant)
 
 ---
@@ -1052,6 +1053,7 @@ Pièces justificatives, dans l'ordre du modèle :
 
 1. Captures d'écran de l'UI et vues principales — [Annexe A](#annexe-a--captures-décran)
 2. Analyse des besoins front-end (liens avec les spécifications et les maquettes) — [Annexe B](#annexe-b--analyse-des-maquettes-et-des-besoins-front-end)
+3. Définition des données (schémas, formats, règles de validation et sécurisation) — [Annexe C](#annexe-c--définition-des-données)
 
 En complément : analyse du code existant au démarrage du projet — [Annexe F](#annexe-f--analyse-du-code-existant).
 
@@ -1142,6 +1144,43 @@ Style relevé : couleur principale violette (boutons, logo, lien actif), rouge p
 - **Champ mot de passe du profil** : il sert à saisir un nouveau mot de passe ; il sera vide par défaut et facultatif.
 - **Tri du fil** : « Trier par ↓ » ne précise pas le critère ; d'après les spécifications, il s'agit de la date, en ordre décroissant ou croissant, et la flèche indique le sens.
 - **Pagination** : non prévue sur la maquette ni dans les spécifications, donc pas de pagination.
+
+### Annexe C — Définition des données
+
+Le modèle (entités, relations, diagramme) et les endpoints sont décrits en [2.3](#23-api-et-schémas-de-données). Cette annexe réunit les formats et les règles de validation, appliquées **côté front et côté back avec les mêmes messages**, ainsi que la sécurisation des données.
+
+#### C.1 Champs et règles de validation
+
+| Donnée | Champ | Format et règle de validation | Stockage (MySQL) |
+|--------|-------|-------------------------------|------------------|
+| Utilisateur | Nom d'utilisateur | Obligatoire, 50 caractères au plus ; espaces autour retirés ; unique, sans tenir compte des majuscules | `VARCHAR(50)`, unique |
+| Utilisateur | E-mail | Obligatoire, format e-mail, 255 caractères au plus ; espaces autour retirés ; enregistré en minuscules ; unique | `VARCHAR(255)`, unique |
+| Utilisateur | Mot de passe | Obligatoire à l'inscription ; de 8 à 72 caractères (72 octets au plus, limite de BCrypt), dont au moins un chiffre, une minuscule, une majuscule et un caractère spécial ; facultatif dans le profil (vide = inchangé) | Haché en BCrypt, `VARCHAR(255)` |
+| Connexion | Identifiant | Obligatoire ; e-mail ou nom d'utilisateur, sans tenir compte des majuscules | — |
+| Thème | Nom, description | Données de référence insérées au démarrage, jamais saisies par l'utilisateur | `VARCHAR(50)` unique, `VARCHAR(255)` |
+| Article | Thème | Obligatoire ; le thème doit exister (sinon `404`) | Clé étrangère |
+| Article | Titre | Obligatoire, 255 caractères au plus ; espaces autour retirés | `VARCHAR(255)` |
+| Article | Contenu | Obligatoire, 20 000 caractères au plus ; retours à la ligne conservés | `TEXT` |
+| Commentaire | Contenu | Obligatoire, 20 000 caractères au plus | `TEXT` |
+| Article, commentaire | Auteur, date | **Jamais envoyés par le client** : l'auteur est l'utilisateur du token, la date est fixée par le serveur | Clé étrangère ; `Instant` (UTC) |
+
+#### C.2 Formats échangés
+
+- **JSON** dans les deux sens ; un DTO (record Java) par requête et par réponse, jamais d'entité exposée. Liste des champs de chaque endpoint : [README](README.md#documentation-de-lapi) et Swagger UI.
+- **Dates** au format ISO 8601 en UTC (ex. `2026-12-01T10:15:30Z`), affichées dans le fuseau du navigateur.
+- **Erreurs** au format `ProblemDetail` (RFC 9457) ; une erreur de validation liste les champs en cause dans `errors` (ex. `{ "errors": { "email": "L'e-mail n'est pas valide." } }`).
+
+#### C.3 Sécurisation des données
+
+| Protection | Mise en œuvre |
+|------------|---------------|
+| Mots de passe | Hachés en BCrypt, jamais renvoyés par l'API ni écrits dans les logs (`toString` des requêtes masqué) |
+| Accès | Token JWT (HS256, 7 jours) obligatoire sauf pour l'inscription et la connexion ; l'utilisateur concerné est lu dans le token, jamais dans l'URL ou le corps |
+| Données d'un autre compte | Inaccessibles : chaque fil, profil ou abonnement est celui du token |
+| Secrets | Identifiants de la base et clé JWT lus dans des variables d'environnement (`.env` ignoré par Git) ; l'API refuse de démarrer sans clé de 32 caractères au moins |
+| Base de données | Compte MySQL dédié, limité à la base `mdd` et aux droits nécessaires |
+
+Chaque protection est prouvée par un test : voir le [plan de test de sécurité](docs/tests/securite.md).
 
 ### Annexe F — Analyse du code existant
 
