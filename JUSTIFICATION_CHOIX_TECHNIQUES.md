@@ -961,10 +961,52 @@ Pendant le développement, chaque tranche a été relue par un relecteur indépe
 
 ### 4.1 FAQ utilisateur
 
-**À compléter** une fois les fonctionnalités livrées.
+FAQ destinée aux utilisateurs de MDD. Les libellés entre guillemets sont ceux de l'application.
 
-**Q :** …
-**R :** …
+#### Utiliser MDD
+
+**Comment créer un compte ?**
+Sur la page d'accueil, cliquez sur « S'inscrire », puis renseignez un nom d'utilisateur, une adresse e-mail et un mot de passe. Vous êtes connecté directement et arrivez sur votre fil d'actualité.
+
+**Comment me connecter ?**
+Sur la page d'accueil, cliquez sur « Se connecter ». Vous pouvez saisir au choix votre e-mail ou votre nom d'utilisateur, puis votre mot de passe.
+
+**Dois-je me reconnecter à chaque visite ?**
+Non : la connexion est gardée pendant 7 jours, même après la fermeture du navigateur. Pour vous déconnecter, cliquez sur « Se déconnecter » dans l'en-tête (dans le menu ☰ sur mobile).
+
+**Comment suivre un thème ?**
+Ouvrez « Thèmes » et cliquez sur « S'abonner ». Le bouton devient « Déjà abonné » et les articles de ce thème apparaissent dans votre fil.
+
+**Comment ne plus suivre un thème ?**
+Ouvrez votre profil (icône en haut à droite) : la liste « Abonnements » propose « Se désabonner » pour chaque thème.
+
+**Comment trier mon fil ?**
+Dans « Articles », le bouton « Trier par » alterne entre le plus récent d'abord (↓, par défaut) et le plus ancien d'abord (↑).
+
+**Comment publier un article ?**
+Dans « Articles », cliquez sur « Créer un article », choisissez un thème, puis saisissez un titre et un contenu. L'auteur et la date sont ajoutés automatiquement.
+
+**Comment commenter un article ?**
+Ouvrez l'article, écrivez dans la zone « Écrivez ici votre commentaire », puis cliquez sur l'icône d'envoi.
+
+**Comment modifier mon profil ?**
+Dans votre profil, modifiez le nom d'utilisateur, l'e-mail ou le mot de passe, puis cliquez sur « Sauvegarder ». Laissez le mot de passe vide pour garder l'actuel.
+
+#### Erreurs courantes et solutions
+
+| Message ou situation | Cause | Solution |
+|----------------------|-------|----------|
+| « Le mot de passe doit contenir entre 8 et 72 caractères, dont un chiffre, une minuscule, une majuscule et un caractère spécial. » | Mot de passe trop simple | Ajouter ce qui manque, par exemple `Monde2Dev!` |
+| « Cet e-mail est déjà utilisé. » / « Ce nom d'utilisateur est déjà utilisé. » | Un compte existe déjà avec cette valeur | Se connecter avec ce compte, ou choisir une autre valeur |
+| « Identifiant ou mot de passe incorrect. » | Faute de frappe ou mauvais compte | Vérifier la saisie (majuscules comprises) ; l'identifiant peut être l'e-mail ou le nom d'utilisateur |
+| Retour soudain à la page de connexion | Connexion expirée (après 7 jours) | Se reconnecter |
+| « Aucun article pour l'instant. Abonnez-vous à des thèmes pour remplir votre fil. » | Aucun abonnement, ou aucun article dans vos thèmes | S'abonner à des thèmes depuis « Thèmes » |
+| « Impossible de charger… Réessayez plus tard. » / « Une erreur est survenue. Réessayez plus tard. » | Serveur momentanément indisponible | Recharger la page un peu plus tard |
+| « Le contenu ne doit pas dépasser 20 000 caractères. » | Texte trop long | Raccourcir le texte ou le répartir en plusieurs articles |
+
+#### Ce que MDD ne permet pas encore
+
+Cette première version ne propose pas la réinitialisation d'un mot de passe oublié, la modification ou la suppression d'un article ou d'un commentaire, ni la suppression de son compte.
 
 ### 4.2 Supervision et tâches déléguées à l'IA
 
