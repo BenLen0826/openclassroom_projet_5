@@ -828,14 +828,37 @@ Toutes les routes sont préfixées par `/api`. 🔒 = JWT obligatoire (en-tête 
 
 ### 3.1 Stratégie de test
 
-Outils retenus à l'étape 2 (voir [Tests back-end et end-to-end](#tests-back-end-et-end-to-end)) ; résultats **À compléter** à l'étape 7. Objectif : au moins 70 % de couverture côté back et côté front.
+Rapport de tests de l'étape 7 : les outils ont été choisis à l'étape 2 (voir [Tests unitaires front-end](#tests-unitaires-front-end) et [Tests back-end et end-to-end](#tests-back-end-et-end-to-end)). Les tests sont écrits au fil de chaque fonctionnalité, souvent avant le code (TDD). Les résultats ci-dessous ont été mesurés le 25/11/2026, sur la branche `feature/rapports`.
+
+**Résultats** : tous les tests passent (aucun échec, aucun test ignoré).
 
 | Type de test | Outil / framework | Portée | Résultats |
 |--------------|-------------------|--------|-----------|
-| Test unitaire (front) | Vitest + jsdom, couverture `@vitest/coverage-v8` | Composants, services, stores, guards, intercepteurs, validateurs | |
-| Test unitaire (back) | JUnit Jupiter + Mockito, couverture JaCoCo | Services, mappers, validateur du mot de passe | |
-| Test d'intégration | `@SpringBootTest` + MockMvc, H2 en mémoire | Endpoints : sécurité, validation, accès aux données | |
-| Test e2e | Cypress | Parcours complet : inscription → abonnement → article → commentaire → profil | |
+| Test unitaire (front) | Vitest + jsdom, couverture `@vitest/coverage-v8` | Composants et pages (100 tests), stores (24), validateurs et messages des formulaires (20), services (12), intercepteur (8), guards (5) | **169 tests** dans 30 fichiers, tous verts |
+| Test unitaire (back) | JUnit Jupiter + Mockito, couverture JaCoCo | Services (règles métier), validateur du mot de passe, gestion des erreurs, configuration JWT, initialisation des thèmes | **75 tests**, sans démarrer Spring, tous verts |
+| Test d'intégration (back) | `@SpringBootTest` + MockMvc ; `@DataJpaTest` ; H2 en mémoire | Endpoints de bout en bout (statuts, validation, accès aux données) ; règles de sécurité (19 tests) ; requêtes des repositories ; démarrage de l'application et données de démonstration | **93 tests** (78 sur les endpoints, 10 sur les repositories, 5 sur le démarrage), tous verts |
+| Test e2e | Cypress 16, dans Chrome | Une spec par fonctionnalité : accueil, inscription et connexion, abonnement, articles, commentaires, profil (voir le [plan de test e2e](docs/tests/e2e.md)) | **12 tests** dans 6 fichiers, tous verts |
+
+**Couverture** : l'objectif de 70 % est dépassé côté back et côté front.
+
+| Partie | Lignes | Branches | Fonctions / méthodes | Seuil vérifié automatiquement |
+|--------|--------|----------|----------------------|-------------------------------|
+| Back (JaCoCo) | **96,9 %** (349 / 360) | 77,5 % (62 / 80) | 99,1 % | Oui : `./mvnw verify` échoue sous 70 % de lignes ou de branches couvertes (classe `MddApiApplication` exclue : elle ne fait que démarrer Spring) |
+| Front (Vitest, v8) | **98,0 %** (646 / 659) | 98,4 % (367 / 373) | 97,9 % (143 / 146) | Oui : `ng test --coverage` échoue sous 70 % (instructions, branches, fonctions ou lignes ; `coverageThresholds` dans `angular.json`) |
+
+**Outils** : JUnit et Cypress, recommandés par les directives, sont utilisés. Pour le front, **Vitest** remplace Jest : c'est le lanceur officiel d'Angular 22, et sa syntaxe est celle de Jest (écart justifié dans [Tests unitaires front-end](#tests-unitaires-front-end)).
+
+**Données de test** : les tests back et l'API des tests e2e utilisent une base **H2 en mémoire**, vide à chaque lancement. La base MySQL n'est jamais touchée : avant chaque fichier de test, Cypress vérifie que l'API qui répond est bien l'API de test (en-tête `X-MDD-Profile: e2e`, ajouté par une classe de test active seulement avec le profil `e2e`), et s'arrête sinon.
+
+**Sécurité** : les tests qui vérifient chaque protection (routes protégées, utilisateur lu uniquement dans le token, mot de passe haché, token expiré ou falsifié…) sont listés dans le [plan de test de sécurité](docs/tests/securite.md).
+
+**Relancer les tests** :
+
+| Tests | Commande |
+|-------|----------|
+| Back : unitaires et intégration, couverture, seuil de 70 % | `./mvnw clean verify` (depuis `back/`), rapport dans `back/target/site/jacoco/index.html` |
+| Front : unitaires et couverture | `npx ng test --watch=false --coverage` (depuis `front/`), rapport dans `front/coverage/` |
+| End-to-end | API de test `./mvnw spring-boot:test-run`, front `npm start`, puis `npm run cypress:run` (voir le [README](README.md#tests-end-to-end-cypress)) |
 
 ### 3.2 Rapport de performance et optimisation
 
