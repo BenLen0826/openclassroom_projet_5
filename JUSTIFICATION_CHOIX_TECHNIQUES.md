@@ -2,9 +2,7 @@
 
 | Auteur | Version | Date |
 |--------|---------|------|
-| [Nom et prénom] | 0.0.1 | 10/11/2026 |
-
-> Document de travail complété au fil du projet. Un élément non encore tranché est marqué **À décider**, une section non encore traitée **À compléter**.
+| Ben Len | 1.0.0 | 02/12/2026 |
 
 ## Sommaire
 
@@ -61,19 +59,19 @@ Statuts possibles : **Terminée** / **En cours** / **À venir**.
 
 | Fonctionnalités | Description | Statut |
 |-----------------|-------------|--------|
-| Accueil non connecté | Accès au formulaire de connexion et d'inscription | À venir |
-| Inscription | E-mail, nom d'utilisateur et mot de passe ; validation du mot de passe (8 caractères min., chiffre, minuscule, majuscule, caractère spécial) | À venir |
-| Connexion | Par e-mail ou nom d'utilisateur + mot de passe ; connexion persistante entre les sessions | À venir |
-| Déconnexion | Fin de la session de l'utilisateur | À venir |
-| Profil | Consultation (e-mail, nom d'utilisateur, abonnements) et modification (e-mail, nom d'utilisateur, mot de passe) | À venir |
-| Liste des thèmes | Tous les thèmes, abonné ou non | À venir |
-| Abonnement | S'abonner depuis la page des thèmes ; le bouton devient inactif et affiche « Déjà abonné » | À venir |
-| Désabonnement | Depuis la page de profil | À venir |
-| Fil d'actualité | Articles des thèmes suivis, triables du plus récent au plus ancien et inversement | À venir |
-| Création d'article | Choix du thème, titre et contenu ; auteur et date définis automatiquement | À venir |
-| Consultation d'article | Thème, titre, auteur, date, contenu et commentaires | À venir |
-| Commentaires | Ajout d'un commentaire à un article (non récursif) ; auteur et date définis automatiquement | À venir |
-| Responsive | Chaque écran s'adapte au mobile et à l'ordinateur | À venir |
+| Accueil non connecté | Accès au formulaire de connexion et d'inscription | Terminée |
+| Inscription | E-mail, nom d'utilisateur et mot de passe ; validation du mot de passe (8 caractères min., chiffre, minuscule, majuscule, caractère spécial) | Terminée |
+| Connexion | Par e-mail ou nom d'utilisateur + mot de passe ; connexion persistante entre les sessions | Terminée |
+| Déconnexion | Fin de la session de l'utilisateur | Terminée |
+| Profil | Consultation (e-mail, nom d'utilisateur, abonnements) et modification (e-mail, nom d'utilisateur, mot de passe) | Terminée |
+| Liste des thèmes | Tous les thèmes, abonné ou non | Terminée |
+| Abonnement | S'abonner depuis la page des thèmes ; le bouton devient inactif et affiche « Déjà abonné » | Terminée |
+| Désabonnement | Depuis la page de profil | Terminée |
+| Fil d'actualité | Articles des thèmes suivis, triables du plus récent au plus ancien et inversement | Terminée |
+| Création d'article | Choix du thème, titre et contenu ; auteur et date définis automatiquement | Terminée |
+| Consultation d'article | Thème, titre, auteur, date, contenu et commentaires | Terminée |
+| Commentaires | Ajout d'un commentaire à un article (non récursif) ; auteur et date définis automatiquement | Terminée |
+| Responsive | Chaque écran s'adapte au mobile et à l'ordinateur | Terminée |
 
 ---
 
@@ -1016,13 +1014,13 @@ Cette première version ne propose pas la réinitialisation d'un mot de passe ou
 
 | Tâche déléguée | Outil / collaborateur | Objectif | Vérification effectuée |
 |----------------|-----------------------|----------|------------------------|
-| Synthèse du contexte, des spécifications et des contraintes du projet | Claude Code | Disposer d'un résumé de travail exhaustif | [À compléter] |
-| Structure initiale de ce document à partir du template | Claude Code | Gagner du temps sur la mise en forme | [À compléter] |
-| Recherche des versions supportées, mise à jour du `pom.xml`, régénération du front Angular 22 | Claude Code | Accélérer une migration mécanique | [À compléter] |
-| Comparaison des options de sécurité (JWT, Basic Auth, session, stockage du token) | Claude Code | Préparer la décision avec les avantages et inconvénients de chaque option | [À compléter] |
-| Comparaison des librairies back-end (Lombok, mapping, validation, format des erreurs, documentation de l'API) | Claude Code | Préparer la décision avec les avantages et inconvénients de chaque option | [À compléter] |
-| Proposition du modèle de données, du diagramme et de la liste des endpoints | Claude Code | Disposer d'une première conception à confronter aux spécifications et aux maquettes | [À compléter] |
-| Comparaison des options front-end, de test, de build et de conventions | Claude Code | Préparer la décision avec les avantages et inconvénients de chaque option | [À compléter] |
+| Synthèse du contexte, des spécifications et des contraintes du projet | Claude Code | Disposer d'un résumé de travail exhaustif | Synthèse relue par l'utilisateur et comparée aux documents d'ORION (spécifications, contraintes techniques, directives) |
+| Structure initiale de ce document à partir du template | Claude Code | Gagner du temps sur la mise en forme | Sections comparées au modèle du document ; structure validée par l'utilisateur |
+| Recherche des versions supportées, mise à jour du `pom.xml`, régénération du front Angular 22 | Claude Code | Accélérer une migration mécanique | Dates de fin de support vérifiées sur les sources citées (endoflife.date, angular.dev) ; seul code existant (`MddApiApplication`) inchangé |
+| Comparaison des options de sécurité (JWT, Basic Auth, session, stockage du token) | Claude Code | Préparer la décision avec les avantages et inconvénients de chaque option | Comparaison relue ; décision prise par l'utilisateur (JWT, `localStorage`, 7 jours) ; chaque protection prouvée ensuite par un test (étape 6) |
+| Comparaison des librairies back-end (Lombok, mapping, validation, format des erreurs, documentation de l'API) | Claude Code | Préparer la décision avec les avantages et inconvénients de chaque option | Comparaison relue ; choix faits par l'utilisateur ; règles d'usage (Lombok sans `@Data`, MapStruct en erreur si un champ n'est pas mappé) vérifiées dans le code |
+| Proposition du modèle de données, du diagramme et de la liste des endpoints | Claude Code | Disposer d'une première conception à confronter aux spécifications et aux maquettes | Modèle et endpoints confrontés aux spécifications et aux maquettes (Annexe B.4) ; validés par l'utilisateur |
+| Comparaison des options front-end, de test, de build et de conventions | Claude Code | Préparer la décision avec les avantages et inconvénients de chaque option | Comparaison relue ; choix faits par l'utilisateur (NgRx SignalStore d'abord retenu, puis écarté au profit des services + signals) |
 | Étape 4, back de la liste des thèmes : entité `Topic`, repository, service, DTO, mapper MapStruct, contrôleur, insertion des thèmes au démarrage, sécurité minimale et CORS | Claude Code | Produire rapidement une première tranche qui traverse toutes les couches | Relecture du code. Première version de l'insertion fondée sur des entités partagées dans un champ `static` (objets modifiables) : remplacée par un `record TopicSeed`. `SecurityConfig` jugée trop large (CSRF, sessions, Swagger, réponse 401 anticipant l'étape 5) : réduite au strict nécessaire. Tests unitaires et d'intégration générés : retirés et reportés à l'étape 7, pour avancer étape par étape. Essai réel sur MySQL (table créée, 8 thèmes, idempotence au 2e démarrage, accents). Revue indépendante : erreur serveur masquée en 403 (renvoi `/error` bloqué) corrigée, setters inutiles retirés de `Topic`, longueurs de colonnes fixées |
 | Étape 4, front de la liste des thèmes : modèle `Topic`, `TopicService` (HTTP), `TopicStore` (signals), page `TopicList` chargée à la demande | Claude Code | Relier le front à l'API sur une première page, sans mise en forme | Respect de l'arborescence du document (`core/models`, `core/services`, `core/stores`, `features/topics`) et de la séparation service HTTP / store. Lint, build, tests et Prettier OK. Essai réel front + back sur MySQL : 8 thèmes affichés, triés, accents corrects, en-tête CORS présent ; API arrêtée : message d'erreur affiché à l'utilisateur. Question de l'utilisateur sur `app.config.ts` : l'IA avait ajouté `provideHttpClient(withFetch())` par habitude des versions précédentes ; vérification dans la documentation d'Angular 22 installée : `HttpClient` est fourni par défaut et `withFetch` est déprécié. Ligne retirée (elle reviendra à l'étape 5 pour les intercepteurs), nouvel essai réel OK. Commentaire d'origine en anglais de `app.routes.ts` remplacé |
 | Étape 4, tests de la liste des thèmes : back (`TopicServiceTest`, `TopicDataInitializerTest` avec Mockito ; `TopicControllerIntegrationTest` avec `@SpringBootTest` + MockMvc sur H2) et front (`TopicService` avec `HttpTestingController`, `TopicStore`, page `TopicList`) | Claude Code | Couvrir la première tranche de bout en bout par des tests isolés, nommés clairement, structurés en Arrange–Act–Assert | Revue technique indépendante : `mvnw verify` ne passait que grâce à des mesures JaCoCo périmées (`target/jacoco.exec` gardait la couverture des tests retirés) ; confirmé avec `mvnw clean verify` (≈ 64 %, échec). Tests remis : test « autres routes → 401 » retiré (le 401 n'existera qu'avec le JWT de l'étape 5). Résultat : `clean verify` OK, 9 tests back, 54 lignes couvertes sur 56 ; 10 tests front, 93,7 % des instructions. Contrôle que les tests détectent une erreur : tri changé en `Sort.by("id")` → 3 tests back en échec ; message « liste vide » modifié → 1 test front en échec ; sources restaurées |
