@@ -902,11 +902,56 @@ Audit **Lighthouse** (outil de Google intégré à Chrome), demandé par le mod�
 
 ### 3.3 Revue technique
 
-**À compléter**.
+Rapport de revue technique de l'étape 7 (25/11/2026). **Méthode** : un audit indépendant de tout le code (back, front, tests, configuration, documentation) a été confié à un relecteur IA distinct de celui qui a écrit le code, en lecture seule. Chaque constat a ensuite été **vérifié dans le code** avant d'être retenu, puis présenté à l'utilisateur, qui a choisi les corrections à appliquer. Les mesures de la [§3.1](#31-stratégie-de-test) et de la [§3.2](#32-rapport-de-performance-et-optimisation) complètent cette revue.
 
-- **Points forts** :
-- **Points à améliorer** :
-- **Actions correctives appliquées** :
+#### Points forts
+
+| Point fort | Preuve dans le code |
+|------------|---------------------|
+| **Un utilisateur ne peut agir qu'en son nom** : son identifiant vient uniquement du token, jamais de l'URL ni du corps de la requête ; l'auteur et la date d'un article ou d'un commentaire sont fixés par le serveur | `CurrentUser.id(jwt)` ; routes `/api/users/me` ; tests `feedsAreIsolatedBetweenUsers`, `subscriptionsAreIsolatedBetweenUsers` |
+| **Sécurité refusée par défaut et testée** : toute route non déclarée publique exige un token ; l'API refuse de démarrer sans clé JWT solide ; algorithme imposé (HS256) | `SecurityConfig` (`anyRequest().authenticated()`), `JwtProperties`, `JwtConfig` ; 19 tests dans `SecurityIntegrationTest` (voir le [plan de test de sécurité](docs/tests/securite.md)) |
+| **Accès aux données efficace** : fil et commentaires lus en une requête, sans problème « N+1 » ; pas de requête cachée hors des services | `join fetch` dans `PostRepository` et `CommentRepository` ; `spring.jpa.open-in-view=false` ; `@Transactional(readOnly = true)` sur les lectures |
+| **Accès simultanés gérés** : deux inscriptions identiques au même instant donnent un `409`, pas une erreur `500` ; s'abonner deux fois donne le même résultat | `saveAndFlush` + `DataIntegrityViolationException` (`AuthService`, `UserService`) ; `DuplicateSubscriptionException` → `204` |
+| **Erreurs homogènes** (format standard `ProblemDetail`), affichées sous le bon champ par le front ; aucune trace technique renvoyée au client | `GlobalExceptionHandler` ; `readServerErrors` (front) |
+| **Mêmes règles de validation au front et au back** (mot de passe, longueurs, messages identiques) ; limite de 72 octets de BCrypt gérée | `PasswordValidator` / `password.validator.ts` ; `account-field-messages.ts` |
+| **Contrat vérifié à la compilation** : DTO en records, MapStruct en erreur si un champ n'est pas mappé | `unmappedTargetPolicy=ERROR` (`pom.xml`) |
+| **Front structuré** : services sans état, stores à signals en lecture seule, données d'un compte jamais affichées pour un autre, token envoyé seulement à l'API, pages chargées à la demande | `topic.store.ts`, `post.store.ts`, `auth.interceptor.ts`, `app.routes.ts` |
+| **Accessibilité de base** : erreurs reliées aux champs, messages annoncés, menu mobile en `<dialog>` natif, règles ESLint d'accessibilité ; Lighthouse 100 sur 7 pages sur 8 | `aria-describedby`, `role="alert"`, `header.html`, `eslint.config.js` |
+| **Tests nombreux et fiables** : couverture de 97 % (back) et 98 % (front) des lignes ; tests e2e indépendants les uns des autres, sans attente fixe | §3.1 ; `cypress/support/commands.ts` |
+
+#### Points à améliorer
+
+Constats vérifiés, non corrigés dans le MVP (décision de l'utilisateur), classés du plus au moins important :
+
+| Point | Où | Constat | Recommandation |
+|-------|----|---------|----------------|
+| Connexion sans limite de tentatives | `/api/auth/login` (`AuthService.login`) | On peut essayer des mots de passe sans limite (force brute). Un compte inconnu répond aussi plus vite qu'un mauvais mot de passe (pas de calcul BCrypt), ce qui permet de deviner les comptes existants ; l'inscription le révèle déjà (limite assumée dans le [plan de test de sécurité](docs/tests/securite.md)) | Limiter le nombre de tentatives (ex. Bucket4j) ; comparer avec un hash factice quand le compte est inconnu |
+| Tests sur H2, pas sur MySQL | Tests d'intégration | H2 ne reproduit pas toutes les règles de MySQL (ex. taille maximale d'une colonne `TEXT`) | Tests d'intégration sur un vrai MySQL (Testcontainers) |
+| Configuration de production écrite en dur | `environment.ts` (`apiUrl` = `localhost:8080`) ; `index.html` | Sans effet en local ; à traiter avant une mise en ligne. Le token étant dans `localStorage`, aucune politique de sécurité du contenu (CSP) ne vient renforcer la protection contre le XSS | URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` |
+| Commentaires : pas d'état « chargement » | `comment-section.ts` / `.html` | « Aucun commentaire pour l'instant » s'affiche pendant le chargement, et le formulaire est déjà actif : un commentaire envoyé à ce moment peut disparaître de l'écran (pas de la base) si la liste arrive après | Afficher la liste et le formulaire une fois la liste chargée (réglerait aussi en partie le décalage de mise en page relevé par Lighthouse) |
+| Création d'article : erreur de chargement des thèmes non affichée | `post-create.html` | Si l'API des thèmes échoue, la liste reste vide sans explication | Afficher `topicStore.error()`, comme la page Thèmes |
+| Contraste du texte gris | `--color-text-muted` (`#939393`) | Contraste de 3,07 pour 4,5 attendu (« Sélectionner un thème ») ; couleur et libellés masqués imposés par la maquette | À proposer à la designer : un gris d'au moins `#767676` |
+| Pas de `meta description` | `index.html` | SEO Lighthouse 91 ; peu utile pour une application réservée aux membres | Ajouter une description si l'application devient publique |
+
+**Constat de l'audit écarté après vérification** : l'audit signalait que la limite de 20 000 caractères des articles et commentaires dépassait la colonne `TEXT` de MySQL (65 535 octets), en comptant 4 octets par caractère. C'est faux : `@Size` (back) et `maxLength` (front) comptent en unités UTF-16, où un emoji compte pour 2. Une unité vaut au plus 3 octets : 20 000 unités font au plus 60 000 octets, ce qui tient dans la colonne (vérifié en Java). Seul le commentaire du code donnait une mauvaise justification ; il a été corrigé.
+
+#### Actions correctives appliquées
+
+Pendant le développement, chaque tranche a été relue par un relecteur indépendant avant d'être livrée (voir la [§4.2](#42-supervision-et-tâches-déléguées-à-lia)). Les corrections suivantes viennent de cette revue technique (étape 7), à la demande de l'utilisateur :
+
+| Action | Effet | Vérification |
+|--------|-------|--------------|
+| Seuils de couverture bloquants : front (70 %) et branches du back (70 %), en plus des lignes du back | Une baisse de la couverture fait échouer `ng test --coverage` ou `./mvnw verify` | Contrôle : avec un seuil de 99 % (front) et de 78 % (branches back), les commandes échouent |
+| Garde-fou des tests e2e : Cypress vérifie que l'API est bien l'API de test avant d'écrire | Les tests ne peuvent plus écrire dans la base MySQL par erreur | Contrôle : avec une valeur attendue faussée, les 6 fichiers de test s'arrêtent, 0 test exécuté |
+| Test e2e du tri rendu strict | Il ne peut plus réussir si un des deux articles manque | 12 tests e2e verts |
+| Commentaire périmé supprimé (`post-detail.ts`) ; commentaire de la limite de 20 000 caractères corrigé | Code et commentaires cohérents | Relecture |
+
+#### Recommandations
+
+1. **Avant une mise en ligne** : limiter les tentatives de connexion ; URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` ; pipeline d'intégration continue (build, tests, lint, Cypress).
+2. **Fiabilité des tests** : tests d'intégration sur MySQL (Testcontainers).
+3. **Expérience utilisateur** : état de chargement des commentaires ; erreur des thèmes sur la création d'article ; contraste du gris à revoir avec la designer.
+4. **Évolutions hors MVP** : pagination du fil ; token court avec renouvellement (*refresh token*) ; migrations versionnées de la base (Flyway) ; modification et suppression des articles et commentaires.
 
 ---
 
