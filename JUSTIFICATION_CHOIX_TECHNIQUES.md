@@ -862,7 +862,43 @@ Rapport de tests de l'étape 7 : les outils ont été choisis à l'étape 2 (voi
 
 ### 3.2 Rapport de performance et optimisation
 
-**À compléter** : résultats d'audit (Lighthouse, SonarQube…), points d'amélioration identifiés, actions correctives appliquées.
+Audit **Lighthouse** (outil de Google intégré à Chrome), demandé par le modèle de ce document ; les directives de l'étape 7 ne le demandent pas, l'utilisateur l'a choisi le 25/11/2026. SonarQube n'a pas été retenu : il demande d'installer un serveur, ce qui est disproportionné pour un MVP.
+
+**Conditions de mesure** (25/11/2026) : Lighthouse 13.6, Chrome 157 ; **build de production** (`ng build`) servi en local avec compression gzip ; profil « mobile » (processeur ralenti ×4 et réseau 4G lent simulés) et profil « ordinateur ». Les pages connectées sont auditées avec le token d'un compte de test, sur l'API de test (base H2 contenant quelques articles et commentaires). Les scores sur 100 varient de quelques points d'une mesure à l'autre.
+
+| Page | Performance mobile | Performance ordinateur | Accessibilité | Bonnes pratiques | SEO |
+|------|--------------------|------------------------|---------------|------------------|-----|
+| Accueil | 99 | 100 | 100 | 100 | 91 |
+| Connexion | 93 | 100 | 100 | 100 | 91 |
+| Inscription | 91 | 100 | 100 | 100 | 91 |
+| Fil d'actualité | 86 | 100 | 100 | 100 | 91 |
+| Article et commentaires | 81 | 94 | 100 | 100 | 91 |
+| Création d'article | 83 | 100 | **96** | 100 | 91 |
+| Thèmes | 89 | 100 | 100 | 100 | 91 |
+| Profil | 85 | 100 | 100 | 100 | 91 |
+
+**Points relevés par Lighthouse** :
+
+| Point | Pages | Mesure | Analyse |
+|-------|-------|--------|---------|
+| Temps de blocage du processeur (TBT) sur mobile | Pages connectées | 440 à 670 ms (objectif : moins de 200 ms) ; 90 ms sur les pages publiques | Temps passé à exécuter le JavaScript au chargement, avec le processeur ralenti ×4. Les pages connectées ont été mesurées dans un Chrome déjà ouvert (pour garder le token), les pages publiques dans un Chrome neuf : l'écart peut venir en partie de cette différence. Sur le profil ordinateur, le TBT reste sous 100 ms |
+| Affichage du plus grand élément (LCP) sur mobile | Connexion, inscription | 3,0 à 3,2 s (objectif : moins de 2,5 s) | Réseau lent simulé ; la page attend le JavaScript de l'application avant de s'afficher (application monopage) |
+| Décalage de mise en page (CLS) | Article (ordinateur) | 0,15 (objectif : moins de 0,1) | Les commentaires, chargés après l'article, poussent le contenu vers le bas |
+| Contraste insuffisant | Création d'article | 3,07 pour 4,5 attendu | Texte « Sélectionner un thème » du menu déroulant, en gris `#939393` (couleur des placeholders de la maquette) sur fond blanc |
+| Pas de `meta description` | Toutes | — | Description affichée par les moteurs de recherche ; peu utile pour une application réservée aux membres connectés |
+
+**Optimisations déjà en place** :
+
+| Optimisation | Où | Effet |
+|--------------|----|-------|
+| Build de production : minification, hachage des noms de fichiers | `angular.json` (`outputHashing: all`) | Chargement initial de 299 kB, **83 kB transférés** (compressés) ; fichiers mis en cache par le navigateur |
+| Chargement à la demande des pages (*lazy loading*) | `app.routes.ts` (7 routes en `loadComponent`) | Le code d'une page n'est téléchargé que si on l'ouvre (de 2 à 9 kB par page, avant compression) |
+| Budgets de taille | `angular.json` (`budgets`) | Le build avertit au-delà de 500 kB au chargement initial |
+| Angular sans `zone.js` (*zoneless*) et signals | `package.json`, composants | Moins de JavaScript, mises à jour de l'affichage ciblées |
+| Polices hébergées dans le projet | `@fontsource` (`angular.json`) | Aucune requête vers un serveur externe |
+| Lecture des articles et des commentaires en une requête | `PostRepository.findFeed`, `CommentRepository.findByPostIdWithAuthor` (`join fetch`) | Évite une requête SQL par article ou par commentaire (problème « N+1 ») |
+| Thèmes suivis lus sans charger les thèmes | `UserRepository.findSubscribedTopicIds` | Une seule requête légère pour la page Thèmes |
+| `spring.jpa.open-in-view=false` | `application.properties` | Aucune requête SQL cachée après le service |
 
 ### 3.3 Revue technique
 
