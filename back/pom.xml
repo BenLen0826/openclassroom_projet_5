@@ -201,6 +201,11 @@
 											<value>COVEREDRATIO</value>
 											<minimum>${jacoco.minimum-coverage}</minimum>
 										</limit>
+										<limit>
+											<counter>BRANCH</counter>
+											<value>COVEREDRATIO</value>
+											<minimum>${jacoco.minimum-coverage}</minimum>
+										</limit>
 									</limits>
 								</rule>
 							</rules>

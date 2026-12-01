@@ -17,8 +17,9 @@ public record CreatePostRequest(
         String title,
 
         @NotBlank(message = "Le contenu est obligatoire.")
-        // Colonne TEXT de MySQL : 65 535 octets ; 20 000 caractères y tiennent toujours,
-        // même en caractères de 4 octets (emojis). Au-delà : 400 au lieu d'une erreur 500.
+        // Colonne TEXT de MySQL : 65 535 octets. @Size compte en unités UTF-16 (un emoji en vaut 2) :
+        // 3 octets au plus par unité, soit 60 000 octets pour 20 000 unités, qui tiennent toujours.
+        // Au-delà : 400 au lieu d'une erreur 500.
         @Size(max = 20_000, message = "Le contenu ne doit pas dépasser 20 000 caractères.")
         String content) {
 

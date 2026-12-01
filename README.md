@@ -34,7 +34,7 @@ Une variable définie dans le système est prioritaire sur le fichier `.env`.
 | `./mvnw spring-boot:run` | Lance l'API sur `http://localhost:8080` |
 | `./mvnw spring-boot:run "-Dspring-boot.run.profiles=dev"` | Idem, avec les données de démonstration (voir ci-dessous). Les guillemets sont **obligatoires sous PowerShell** (`.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"`), qui couperait sinon l'argument au niveau du point |
 | `./mvnw test` | Lance les tests (base H2 en mémoire, profil `test`) et génère le rapport de couverture `target/site/jacoco/index.html` |
-| `./mvnw verify` | Idem, et échoue si la couverture des lignes est inférieure à 70 % |
+| `./mvnw verify` | Idem, et échoue si la couverture des lignes ou des branches est inférieure à 70 % |
 | `./mvnw spring-boot:test-run` | Lance l'API pour les tests end-to-end (profil `e2e` toujours actif), sur une base H2 en mémoire vide à chaque démarrage (voir [Tests end-to-end](#tests-end-to-end-cypress)) |
 
 ### Données de démonstration (profil `dev` uniquement)
@@ -62,7 +62,7 @@ L'URL de l'API est définie dans `src/environments/environment.development.ts` (
 |----------|------|
 | `npm start` | Lance l'application sur `http://localhost:4200` |
 | `npm test` | Lance les tests unitaires (Vitest) |
-| `npx ng test --watch=false --coverage` | Lance les tests une fois et génère le rapport de couverture `coverage/` |
+| `npx ng test --watch=false --coverage` | Lance les tests une fois, génère le rapport de couverture `coverage/` et échoue si la couverture est inférieure à 70 % |
 | `npm run lint` | Analyse le code avec ESLint (TypeScript, Angular, accessibilité des templates) |
 | `npm run build` | Compile l'application dans `dist/` |
 | `npm run cypress:run` | Lance les tests end-to-end Cypress dans Chrome, sans interface (voir ci-dessous) |
@@ -87,7 +87,7 @@ Les tests créent de vrais comptes et articles. Ils utilisent donc une **API de 
 
 1. **Arrêter l'API normale** si elle tourne (le port 8080 doit être libre).
 2. Lancer l'API de test, depuis `back/` : `./mvnw spring-boot:test-run` (sous PowerShell : `.\mvnw.cmd spring-boot:test-run`). Le profil `e2e` est activé automatiquement.
-3. **Vérifier dans le log de l'API de test** la ligne `Database JDBC URL [jdbc:h2:mem:mdd-e2e]` (et « Thèmes de référence : 8 ajouté(s) »). Si l'API s'arrête avec « Port 8080 was already in use », l'API normale tourne encore : l'arrêter, sinon les tests écriraient dans la base MySQL.
+3. **Vérifier dans le log de l'API de test** la ligne `Database JDBC URL [jdbc:h2:mem:mdd-e2e]` (et « Thèmes de référence : 8 ajouté(s) »). Si l'API s'arrête avec « Port 8080 was already in use », l'API normale tourne encore : l'arrêter. Garde-fou : avant d'écrire quoi que ce soit, Cypress vérifie que l'API qui répond est bien l'API de test (en-tête `X-MDD-Profile: e2e`) ; sinon tous les tests s'arrêtent avec le message « L'API sur le port 8080 n'est pas l'API de test ».
 4. Lancer le front, depuis `front/` : `npm start`.
 5. Lancer les tests, depuis `front/` : `npm run cypress:run` (ou `npm run cypress:open` pour les suivre pas à pas).
 

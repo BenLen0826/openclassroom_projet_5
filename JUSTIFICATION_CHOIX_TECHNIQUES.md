@@ -828,26 +828,130 @@ Toutes les routes sont préfixées par `/api`. 🔒 = JWT obligatoire (en-tête 
 
 ### 3.1 Stratégie de test
 
-Outils retenus à l'étape 2 (voir [Tests back-end et end-to-end](#tests-back-end-et-end-to-end)) ; résultats **À compléter** à l'étape 7. Objectif : au moins 70 % de couverture côté back et côté front.
+Rapport de tests de l'étape 7 : les outils ont été choisis à l'étape 2 (voir [Tests unitaires front-end](#tests-unitaires-front-end) et [Tests back-end et end-to-end](#tests-back-end-et-end-to-end)). Les tests sont écrits au fil de chaque fonctionnalité, souvent avant le code (TDD). Les résultats ci-dessous ont été mesurés le 25/11/2026, sur la branche `feature/rapports`.
+
+**Résultats** : tous les tests passent (aucun échec, aucun test ignoré).
 
 | Type de test | Outil / framework | Portée | Résultats |
 |--------------|-------------------|--------|-----------|
-| Test unitaire (front) | Vitest + jsdom, couverture `@vitest/coverage-v8` | Composants, services, stores, guards, intercepteurs, validateurs | |
-| Test unitaire (back) | JUnit Jupiter + Mockito, couverture JaCoCo | Services, mappers, validateur du mot de passe | |
-| Test d'intégration | `@SpringBootTest` + MockMvc, H2 en mémoire | Endpoints : sécurité, validation, accès aux données | |
-| Test e2e | Cypress | Parcours complet : inscription → abonnement → article → commentaire → profil | |
+| Test unitaire (front) | Vitest + jsdom, couverture `@vitest/coverage-v8` | Composants et pages (100 tests), stores (24), validateurs et messages des formulaires (20), services (12), intercepteur (8), guards (5) | **169 tests** dans 30 fichiers, tous verts |
+| Test unitaire (back) | JUnit Jupiter + Mockito, couverture JaCoCo | Services (règles métier), validateur du mot de passe, gestion des erreurs, configuration JWT, initialisation des thèmes | **75 tests**, sans démarrer Spring, tous verts |
+| Test d'intégration (back) | `@SpringBootTest` + MockMvc ; `@DataJpaTest` ; H2 en mémoire | Endpoints de bout en bout (statuts, validation, accès aux données) ; règles de sécurité (19 tests) ; requêtes des repositories ; démarrage de l'application et données de démonstration | **93 tests** (78 sur les endpoints, 10 sur les repositories, 5 sur le démarrage), tous verts |
+| Test e2e | Cypress 16, dans Chrome | Une spec par fonctionnalité : accueil, inscription et connexion, abonnement, articles, commentaires, profil (voir le [plan de test e2e](docs/tests/e2e.md)) | **12 tests** dans 6 fichiers, tous verts |
+
+**Couverture** : l'objectif de 70 % est dépassé côté back et côté front.
+
+| Partie | Lignes | Branches | Fonctions / méthodes | Seuil vérifié automatiquement |
+|--------|--------|----------|----------------------|-------------------------------|
+| Back (JaCoCo) | **96,9 %** (349 / 360) | 77,5 % (62 / 80) | 99,1 % | Oui : `./mvnw verify` échoue sous 70 % de lignes ou de branches couvertes (classe `MddApiApplication` exclue : elle ne fait que démarrer Spring) |
+| Front (Vitest, v8) | **98,0 %** (646 / 659) | 98,4 % (367 / 373) | 97,9 % (143 / 146) | Oui : `ng test --coverage` échoue sous 70 % (instructions, branches, fonctions ou lignes ; `coverageThresholds` dans `angular.json`) |
+
+**Outils** : JUnit et Cypress, recommandés par les directives, sont utilisés. Pour le front, **Vitest** remplace Jest : c'est le lanceur officiel d'Angular 22, et sa syntaxe est celle de Jest (écart justifié dans [Tests unitaires front-end](#tests-unitaires-front-end)).
+
+**Données de test** : les tests back et l'API des tests e2e utilisent une base **H2 en mémoire**, vide à chaque lancement. La base MySQL n'est jamais touchée : avant chaque fichier de test, Cypress vérifie que l'API qui répond est bien l'API de test (en-tête `X-MDD-Profile: e2e`, ajouté par une classe de test active seulement avec le profil `e2e`), et s'arrête sinon.
+
+**Sécurité** : les tests qui vérifient chaque protection (routes protégées, utilisateur lu uniquement dans le token, mot de passe haché, token expiré ou falsifié…) sont listés dans le [plan de test de sécurité](docs/tests/securite.md).
+
+**Relancer les tests** :
+
+| Tests | Commande |
+|-------|----------|
+| Back : unitaires et intégration, couverture, seuil de 70 % | `./mvnw clean verify` (depuis `back/`), rapport dans `back/target/site/jacoco/index.html` |
+| Front : unitaires et couverture | `npx ng test --watch=false --coverage` (depuis `front/`), rapport dans `front/coverage/` |
+| End-to-end | API de test `./mvnw spring-boot:test-run`, front `npm start`, puis `npm run cypress:run` (voir le [README](README.md#tests-end-to-end-cypress)) |
 
 ### 3.2 Rapport de performance et optimisation
 
-**À compléter** : résultats d'audit (Lighthouse, SonarQube…), points d'amélioration identifiés, actions correctives appliquées.
+Audit **Lighthouse** (outil de Google intégré à Chrome), demandé par le modèle de ce document ; les directives de l'étape 7 ne le demandent pas, l'utilisateur l'a choisi le 25/11/2026. SonarQube n'a pas été retenu : il demande d'installer un serveur, ce qui est disproportionné pour un MVP.
+
+**Conditions de mesure** (25/11/2026) : Lighthouse 13.6, Chrome 157 ; **build de production** (`ng build`) servi en local avec compression gzip ; profil « mobile » (processeur ralenti ×4 et réseau 4G lent simulés) et profil « ordinateur ». Les pages connectées sont auditées avec le token d'un compte de test, sur l'API de test (base H2 contenant quelques articles et commentaires). Les scores sur 100 varient de quelques points d'une mesure à l'autre.
+
+| Page | Performance mobile | Performance ordinateur | Accessibilité | Bonnes pratiques | SEO |
+|------|--------------------|------------------------|---------------|------------------|-----|
+| Accueil | 99 | 100 | 100 | 100 | 91 |
+| Connexion | 93 | 100 | 100 | 100 | 91 |
+| Inscription | 91 | 100 | 100 | 100 | 91 |
+| Fil d'actualité | 86 | 100 | 100 | 100 | 91 |
+| Article et commentaires | 81 | 94 | 100 | 100 | 91 |
+| Création d'article | 83 | 100 | **96** | 100 | 91 |
+| Thèmes | 89 | 100 | 100 | 100 | 91 |
+| Profil | 85 | 100 | 100 | 100 | 91 |
+
+**Points relevés par Lighthouse** :
+
+| Point | Pages | Mesure | Analyse |
+|-------|-------|--------|---------|
+| Temps de blocage du processeur (TBT) sur mobile | Pages connectées | 440 à 670 ms (objectif : moins de 200 ms) ; 90 ms sur les pages publiques | Temps passé à exécuter le JavaScript au chargement, avec le processeur ralenti ×4. Les pages connectées ont été mesurées dans un Chrome déjà ouvert (pour garder le token), les pages publiques dans un Chrome neuf : l'écart peut venir en partie de cette différence. Sur le profil ordinateur, le TBT reste sous 100 ms |
+| Affichage du plus grand élément (LCP) sur mobile | Connexion, inscription | 3,0 à 3,2 s (objectif : moins de 2,5 s) | Réseau lent simulé ; la page attend le JavaScript de l'application avant de s'afficher (application monopage) |
+| Décalage de mise en page (CLS) | Article (ordinateur) | 0,15 (objectif : moins de 0,1) | Les commentaires, chargés après l'article, poussent le contenu vers le bas |
+| Contraste insuffisant | Création d'article | 3,07 pour 4,5 attendu | Texte « Sélectionner un thème » du menu déroulant, en gris `#939393` (couleur des placeholders de la maquette) sur fond blanc |
+| Pas de `meta description` | Toutes | — | Description affichée par les moteurs de recherche ; peu utile pour une application réservée aux membres connectés |
+
+**Optimisations déjà en place** :
+
+| Optimisation | Où | Effet |
+|--------------|----|-------|
+| Build de production : minification, hachage des noms de fichiers | `angular.json` (`outputHashing: all`) | Chargement initial de 299 kB, **83 kB transférés** (compressés) ; fichiers mis en cache par le navigateur |
+| Chargement à la demande des pages (*lazy loading*) | `app.routes.ts` (7 routes en `loadComponent`) | Le code d'une page n'est téléchargé que si on l'ouvre (de 2 à 9 kB par page, avant compression) |
+| Budgets de taille | `angular.json` (`budgets`) | Le build avertit au-delà de 500 kB au chargement initial |
+| Angular sans `zone.js` (*zoneless*) et signals | `package.json`, composants | Moins de JavaScript, mises à jour de l'affichage ciblées |
+| Polices hébergées dans le projet | `@fontsource` (`angular.json`) | Aucune requête vers un serveur externe |
+| Lecture des articles et des commentaires en une requête | `PostRepository.findFeed`, `CommentRepository.findByPostIdWithAuthor` (`join fetch`) | Évite une requête SQL par article ou par commentaire (problème « N+1 ») |
+| Thèmes suivis lus sans charger les thèmes | `UserRepository.findSubscribedTopicIds` | Une seule requête légère pour la page Thèmes |
+| `spring.jpa.open-in-view=false` | `application.properties` | Aucune requête SQL cachée après le service |
 
 ### 3.3 Revue technique
 
-**À compléter**.
+Rapport de revue technique de l'étape 7 (25/11/2026). **Méthode** : un audit indépendant de tout le code (back, front, tests, configuration, documentation) a été confié à un relecteur IA distinct de celui qui a écrit le code, en lecture seule. Chaque constat a ensuite été **vérifié dans le code** avant d'être retenu, puis présenté à l'utilisateur, qui a choisi les corrections à appliquer. Les mesures de la [§3.1](#31-stratégie-de-test) et de la [§3.2](#32-rapport-de-performance-et-optimisation) complètent cette revue.
 
-- **Points forts** :
-- **Points à améliorer** :
-- **Actions correctives appliquées** :
+#### Points forts
+
+| Point fort | Preuve dans le code |
+|------------|---------------------|
+| **Un utilisateur ne peut agir qu'en son nom** : son identifiant vient uniquement du token, jamais de l'URL ni du corps de la requête ; l'auteur et la date d'un article ou d'un commentaire sont fixés par le serveur | `CurrentUser.id(jwt)` ; routes `/api/users/me` ; tests `feedsAreIsolatedBetweenUsers`, `subscriptionsAreIsolatedBetweenUsers` |
+| **Sécurité refusée par défaut et testée** : toute route non déclarée publique exige un token ; l'API refuse de démarrer sans clé JWT solide ; algorithme imposé (HS256) | `SecurityConfig` (`anyRequest().authenticated()`), `JwtProperties`, `JwtConfig` ; 19 tests dans `SecurityIntegrationTest` (voir le [plan de test de sécurité](docs/tests/securite.md)) |
+| **Accès aux données efficace** : fil et commentaires lus en une requête, sans problème « N+1 » ; pas de requête cachée hors des services | `join fetch` dans `PostRepository` et `CommentRepository` ; `spring.jpa.open-in-view=false` ; `@Transactional(readOnly = true)` sur les lectures |
+| **Accès simultanés gérés** : deux inscriptions identiques au même instant donnent un `409`, pas une erreur `500` ; s'abonner deux fois donne le même résultat | `saveAndFlush` + `DataIntegrityViolationException` (`AuthService`, `UserService`) ; `DuplicateSubscriptionException` → `204` |
+| **Erreurs homogènes** (format standard `ProblemDetail`), affichées sous le bon champ par le front ; aucune trace technique renvoyée au client | `GlobalExceptionHandler` ; `readServerErrors` (front) |
+| **Mêmes règles de validation au front et au back** (mot de passe, longueurs, messages identiques) ; limite de 72 octets de BCrypt gérée | `PasswordValidator` / `password.validator.ts` ; `account-field-messages.ts` |
+| **Contrat vérifié à la compilation** : DTO en records, MapStruct en erreur si un champ n'est pas mappé | `unmappedTargetPolicy=ERROR` (`pom.xml`) |
+| **Front structuré** : services sans état, stores à signals en lecture seule, données d'un compte jamais affichées pour un autre, token envoyé seulement à l'API, pages chargées à la demande | `topic.store.ts`, `post.store.ts`, `auth.interceptor.ts`, `app.routes.ts` |
+| **Accessibilité de base** : erreurs reliées aux champs, messages annoncés, menu mobile en `<dialog>` natif, règles ESLint d'accessibilité ; Lighthouse 100 sur 7 pages sur 8 | `aria-describedby`, `role="alert"`, `header.html`, `eslint.config.js` |
+| **Tests nombreux et fiables** : couverture de 97 % (back) et 98 % (front) des lignes ; tests e2e indépendants les uns des autres, sans attente fixe | §3.1 ; `cypress/support/commands.ts` |
+
+#### Points à améliorer
+
+Constats vérifiés, non corrigés dans le MVP (décision de l'utilisateur), classés du plus au moins important :
+
+| Point | Où | Constat | Recommandation |
+|-------|----|---------|----------------|
+| Connexion sans limite de tentatives | `/api/auth/login` (`AuthService.login`) | On peut essayer des mots de passe sans limite (force brute). Un compte inconnu répond aussi plus vite qu'un mauvais mot de passe (pas de calcul BCrypt), ce qui permet de deviner les comptes existants ; l'inscription le révèle déjà (limite assumée dans le [plan de test de sécurité](docs/tests/securite.md)) | Limiter le nombre de tentatives (ex. Bucket4j) ; comparer avec un hash factice quand le compte est inconnu |
+| Tests sur H2, pas sur MySQL | Tests d'intégration | H2 ne reproduit pas toutes les règles de MySQL (ex. taille maximale d'une colonne `TEXT`) | Tests d'intégration sur un vrai MySQL (Testcontainers) |
+| Configuration de production écrite en dur | `environment.ts` (`apiUrl` = `localhost:8080`) ; `index.html` | Sans effet en local ; à traiter avant une mise en ligne. Le token étant dans `localStorage`, aucune politique de sécurité du contenu (CSP) ne vient renforcer la protection contre le XSS | URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` |
+| Commentaires : pas d'état « chargement » | `comment-section.ts` / `.html` | « Aucun commentaire pour l'instant » s'affiche pendant le chargement, et le formulaire est déjà actif : un commentaire envoyé à ce moment peut disparaître de l'écran (pas de la base) si la liste arrive après | Afficher la liste et le formulaire une fois la liste chargée (réglerait aussi en partie le décalage de mise en page relevé par Lighthouse) |
+| Création d'article : erreur de chargement des thèmes non affichée | `post-create.html` | Si l'API des thèmes échoue, la liste reste vide sans explication | Afficher `topicStore.error()`, comme la page Thèmes |
+| Contraste du texte gris | `--color-text-muted` (`#939393`) | Contraste de 3,07 pour 4,5 attendu (« Sélectionner un thème ») ; couleur et libellés masqués imposés par la maquette | À proposer à la designer : un gris d'au moins `#767676` |
+| Pas de `meta description` | `index.html` | SEO Lighthouse 91 ; peu utile pour une application réservée aux membres | Ajouter une description si l'application devient publique |
+
+**Constat de l'audit écarté après vérification** : l'audit signalait que la limite de 20 000 caractères des articles et commentaires dépassait la colonne `TEXT` de MySQL (65 535 octets), en comptant 4 octets par caractère. C'est faux : `@Size` (back) et `maxLength` (front) comptent en unités UTF-16, où un emoji compte pour 2. Une unité vaut au plus 3 octets : 20 000 unités font au plus 60 000 octets, ce qui tient dans la colonne (vérifié en Java). Seul le commentaire du code donnait une mauvaise justification ; il a été corrigé.
+
+#### Actions correctives appliquées
+
+Pendant le développement, chaque tranche a été relue par un relecteur indépendant avant d'être livrée (voir la [§4.2](#42-supervision-et-tâches-déléguées-à-lia)). Les corrections suivantes viennent de cette revue technique (étape 7), à la demande de l'utilisateur :
+
+| Action | Effet | Vérification |
+|--------|-------|--------------|
+| Seuils de couverture bloquants : front (70 %) et branches du back (70 %), en plus des lignes du back | Une baisse de la couverture fait échouer `ng test --coverage` ou `./mvnw verify` | Contrôle : avec un seuil de 99 % (front) et de 78 % (branches back), les commandes échouent |
+| Garde-fou des tests e2e : Cypress vérifie que l'API est bien l'API de test avant d'écrire | Les tests ne peuvent plus écrire dans la base MySQL par erreur | Contrôle : avec une valeur attendue faussée, les 6 fichiers de test s'arrêtent, 0 test exécuté |
+| Test e2e du tri rendu strict | Il ne peut plus réussir si un des deux articles manque | 12 tests e2e verts |
+| Commentaire périmé supprimé (`post-detail.ts`) ; commentaire de la limite de 20 000 caractères corrigé | Code et commentaires cohérents | Relecture |
+
+#### Recommandations
+
+1. **Avant une mise en ligne** : limiter les tentatives de connexion ; URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` ; pipeline d'intégration continue (build, tests, lint, Cypress).
+2. **Fiabilité des tests** : tests d'intégration sur MySQL (Testcontainers).
+3. **Expérience utilisateur** : état de chargement des commentaires ; erreur des thèmes sur la création d'article ; contraste du gris à revoir avec la designer.
+4. **Évolutions hors MVP** : pagination du fil ; token court avec renouvellement (*refresh token*) ; migrations versionnées de la base (Flyway) ; modification et suppression des articles et commentaires.
 
 ---
 
@@ -890,6 +994,7 @@ Outils retenus à l'étape 2 (voir [Tests back-end et end-to-end](#tests-back-en
 | Étape 6, vérification de la sécurité (`feature/security-review`) : plan, document des cas de test de sécurité (`docs/tests/securite.md`), tests ajoutés sur les trous de couverture, règle ESLint, essai réel | Claude Code (méthode superpowers : plan, tests, contrôles de détection) | Prouver que l'interaction front / back est sécurisée | Décision de l'utilisateur sur Swagger, après vérification des directives qu'il a demandée (aucune mention) : public, avec axe d'amélioration. L'utilisateur a demandé en quoi ces tests relevaient de la sécurité (« on teste que les guards ? ») : l'IA a expliqué que la vraie barrière est l'API, les guards relevant de l'ergonomie ; à sa demande, le document de test a été recentré sur la sécurité (tests de navigation et de guards retirés), simplifié et rendu livrable. Les protections existaient : chaque nouveau test est passé d'emblée, d'où un contrôle de détection pour chacun (route rendue publique → 1 échec ; décodeur acceptant la clé de l'attaquant → 1 échec ; `console.log` ajouté → lint en échec ; sources restaurées). Essai réel sur MySQL : aucune donnée personnelle dans la console ; les données ajoutées par l'essai (compte d'essai, données de démonstration du profil `dev`) ont été retirées de la base avec l'accord de l'utilisateur. Relecture indépendante : deux phrases du document de test affirmaient plus que leur preuve (route « ajoutée plus tard », énumération des comptes) → corrigées. **Vérification retirée par l'utilisateur** : l'IA avait prévu un test automatisé des logs (`SensitiveDataLoggingTest`) ; à la question de l'utilisateur (« les directives ont-elles demandé cette vérification ? »), l'IA a reconnu que « aucune donnée sensible dans les logs » était sa propre interprétation de « données sécurisées », non demandée → test retiré, l'essai réel reste la preuve. Aucune faille trouvée. Résultat : `clean verify` OK, 167 tests back ; 165 tests front, lint OK |
 | Étape 7, tests end-to-end (`feature/e2e-cypress`) : profil `e2e` de l'API (H2 en mémoire), test de fumée réécrit, parcours complet d'un utilisateur, documentation de lancement | Claude Code (méthode superpowers : plan, tests, contrôle de détection) | Tester l'application de bout en bout, comme le recommandent les directives de l'étape 7 (Cypress) | Base des tests choisie par l'utilisateur parmi trois options (H2 en mémoire). **Problème repéré par l'IA avant tout test** : la première méthode de lancement (`spring-boot:run` + `useTestClasspath`) ignorait la configuration de test et connectait l'API à la base MySQL de l'utilisateur ; vu dans le log, API arrêtée aussitôt, aucune écriture (un seul appel refusé, aucune suppression de table) ; remplacée par `spring-boot:test-run`, vérifiée avec une adresse MySQL volontairement invalide. Parcours vert ; relancé sans redémarrer l'API (données uniques) ; contrôle de détection : texte attendu modifié → échec à l'étape du profil, avec capture d'écran ; restauré. L'utilisateur, débutant sur Cypress, a demandé un exemple commenté et l'explication des nouveautés de chaque test. Relecture indépendante : deux points importants sur la protection de MySQL (profil `e2e` oubliable dans la commande ; API normale encore lancée) → profil activé d'office par `TestMddApiApplication` et vérification du log dans le README ; désabonnement ajouté (fonctionnalité des spécifications non couverte). **Découpage demandé par l'utilisateur** (« pas partie par partie ? pourquoi ? ») : le parcours unique, choix de l'IA non tiré des directives, a été remplacé par un fichier par fonctionnalité, avec une commande de connexion réutilisable demandée par l'utilisateur. Deux erreurs corrigées en cours de route : `Cypress.env()`, supprimé dans Cypress 16, remplacé par `Cypress.expose()` ; test du tri qui supposait un fil vide alors que les autres tests y ajoutent des articles → vérification de l'ordre relatif des deux articles du test. Contrôle de détection de la commande de connexion : mauvaise clé du token → les tests connectés échouent ; restauré. Résultat : 12 tests e2e verts dans 6 fichiers |
 | Étape 7, nettoyage du code (`feature/nettoyage-code`) : suppression des doublons, indentation, Javadoc, code mort | Claude Code (méthode superpowers : état des lieux, plan, tests, contrôles de détection) | Appliquer la recommandation des directives de l'étape 7 : « nettoyer le code : suppression des doublons, indentation, commentaires Javadoc » | État des lieux présenté à l'utilisateur avant le plan (l'outil de détection automatique des doublons, `jscpd`, a été bloqué : recherche faite à la main). Doublons : identifiant de l'utilisateur connecté lu à 8 endroits → `CurrentUser.id(jwt)` ; 4 gestionnaires d'erreurs `401` / `404` identiques → 2 ; même fonction `errorFor` dans 3 composants → `fieldError` ; un 4ᵉ exemplaire (commentaire), oublié par l'IA, relevé par la relecture indépendante et mis en commun. Doublon relevé ensuite par la relecture et traité à la demande de l'utilisateur : recherche de l'utilisateur connecté répétée dans 4 services (+ 2 vérifications d'existence) → `UserLookup` ; méthodes statiques plutôt que des méthodes `default` du repository, pour que les tests unitaires des services (doublures Mockito) restent valables sans modification. Indentation : `main.ts` (Prettier) ; tabulations des 2 classes générées par Spring Initializr. Javadoc : périmètre recommandé par l'IA et validé par l'utilisateur (toutes les classes, méthodes publiques des contrôleurs, services et configurations, sans les constructeurs évidents) ; 47 éléments sans Javadoc recensés par un script, 0 à la fin ; génération `javadoc:javadoc` sans erreur ni avertissement ; une Javadoc inexacte de l'IA corrigée en relisant le code (`PasswordValidator` accepte une valeur absente, pas une valeur vide). Code mort (hors directives, signalé à l'utilisateur qui a décidé de le supprimer) : `.field__hint` et `--border-width-lg`. **Aucun changement de comportement** : tests existants inchangés (seuls les appels d'un test unitaire aux méthodes fusionnées ont été renommés) ; contrôle de détection sur la fonction partagée. Relecture indépendante : comportement inchangé confirmé (gestionnaires fusionnés, `CurrentUser`, `fieldError`) ; quelques phrases de Javadoc imprécises corrigées (routes publiques en `POST` seulement, `id` renvoyé par le profil, décodeur appelé seulement si un token est présent, `@throws` manquant) ; noms de tests alignés sur les méthodes fusionnées. Résultat : 168 tests back, 169 tests front, 12 tests e2e verts |
+| Étape 7, rapports (`feature/rapports`) : rapport de tests (§3.1), audit Lighthouse (§3.2), revue technique (§3.3) | Claude Code (méthode superpowers : plan, mesures, audit indépendant, contrôles de détection) | Produire le rapport de tests et le rapport de revue technique demandés par les directives de l'étape 7 | Emplacement (§3 de ce document), audit Lighthouse (demandé par le modèle du document, pas par les directives de l'étape 7) et méthode de revue choisis par l'utilisateur. Chaque chiffre vient d'une commande lancée pendant la tranche (tests, couverture, Lighthouse sur le build de production ; pages connectées auditées sur l'API de test H2, jamais MySQL). Audit indépendant par un relecteur IA distinct ; chaque constat vérifié dans le code. **Un constat de l'audit était faux** (limite de 20 000 caractères jugée trop grande pour la colonne `TEXT` : l'audit comptait 4 octets par caractère alors que `@Size` compte en UTF-16) : vérifié en Java, présenté à l'utilisateur qui a gardé la limite ; seul le commentaire du code a été corrigé. Corrections choisies par l'utilisateur parmi les constats : seuils de couverture bloquants (front, branches du back), garde-fou des tests e2e contre la base MySQL, test du tri strict, commentaire périmé ; seuils de couverture proposés par l'IA, non demandés. Contrôles de détection : seuils volontairement trop hauts → échec ; garde-fou faussé → 0 test exécuté. Points non corrigés listés en §3.3 |
 
 ---
 
