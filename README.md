@@ -46,6 +46,35 @@ Lancée avec le profil `dev`, l'API ajoute au premier démarrage deux comptes, l
 | `user1` | `user1@example.com` | `Demo1234!` | Java, Angular |
 | `user2` | `user2@example.com` | `Demo1234!` | Java, Spring |
 
+### Documentation de l'API
+
+La documentation interactive (Swagger UI) est générée à partir du code par springdoc-openapi. API lancée, elle est disponible sur **<http://localhost:8080/swagger-ui.html>** (spécification OpenAPI brute : <http://localhost:8080/v3/api-docs>). Chaque route y est décrite, avec ses codes de réponse et le format des données.
+
+Pour essayer une route protégée dans Swagger UI :
+
+1. Appeler `POST /api/auth/register` (ou `POST /api/auth/login`) avec « Try it out », puis copier le `token` de la réponse.
+2. Cliquer sur **Authorize** et coller le token (sans le mot `Bearer`).
+3. Les routes protégées 🔒 s'appellent alors avec ce token.
+
+Toutes les routes sont préfixées par `/api`. 🔒 = token JWT obligatoire (en-tête `Authorization: Bearer <token>`) ; l'utilisateur concerné est toujours déduit du token, jamais de l'URL.
+
+| Méthode | Route | Rôle | Corps envoyé | Réponse | Erreurs |
+|---------|-------|------|--------------|---------|---------|
+| POST | `/auth/register` | Créer un compte ; l'utilisateur est connecté directement | `{ username, email, password }` | `201` `{ token }` | `400`, `409` e-mail ou nom déjà utilisé |
+| POST | `/auth/login` | Se connecter par e-mail **ou** nom d'utilisateur | `{ identifier, password }` | `200` `{ token }` | `400`, `401` identifiants incorrects |
+| GET | `/users/me` 🔒 | Consulter son profil | — | `200` `{ id, username, email }` | `401` |
+| PUT | `/users/me` 🔒 | Modifier son profil (mot de passe vide = inchangé) | `{ username, email, password }` | `200` `{ id, username, email }` | `400`, `401`, `409` |
+| GET | `/topics` 🔒 | Lister tous les thèmes, avec l'état d'abonnement | — | `200` `[{ id, name, description, subscribed }]` | `401` |
+| POST | `/users/me/subscriptions/{topicId}` 🔒 | S'abonner à un thème (sans effet si déjà abonné) | — | `204` | `401`, `404` thème |
+| DELETE | `/users/me/subscriptions/{topicId}` 🔒 | Se désabonner d'un thème | — | `204` | `401`, `404` thème |
+| GET | `/posts` 🔒 | Fil d'actualité : articles des thèmes suivis, du plus récent au plus ancien | — | `200` `[{ id, title, content, createdAt, authorUsername, topicId, topicName }]` | `401` |
+| POST | `/posts` 🔒 | Publier un article (auteur et date fixés par le serveur) | `{ topicId, title, content }` | `201` article créé | `400`, `401`, `404` thème |
+| GET | `/posts/{id}` 🔒 | Consulter un article | — | `200` article | `401`, `404` article |
+| GET | `/posts/{postId}/comments` 🔒 | Lister les commentaires d'un article, du plus ancien au plus récent | — | `200` `[{ id, content, createdAt, authorUsername }]` | `401`, `404` article |
+| POST | `/posts/{postId}/comments` 🔒 | Commenter un article (auteur et date fixés par le serveur) | `{ content }` | `201` commentaire créé | `400`, `401`, `404` article |
+
+**Format des erreurs** : `400`, `404` et `409` (ainsi que le `401` de la connexion) renvoient un objet `ProblemDetail` (RFC 9457) avec un message en français ; une erreur de validation (`400`) liste les champs en cause dans `errors`. Un `401` dû au token (absent, invalide ou expiré) a un corps vide.
+
 ## Front
 
 Application Angular 22 (Angular CLI 22.2.6, styles en SCSS), dans le dossier `front/`.
