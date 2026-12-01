@@ -1,6 +1,52 @@
 # MDD (Monde de Dév)
 
+MDD est un réseau social pour développeurs : on s'y abonne à des thèmes de programmation, on consulte un fil d'actualité des articles de ces thèmes, on publie des articles et on les commente. Ce dépôt contient le MVP, destiné à un déploiement interne.
+
 Utilisateurs : voir la [FAQ](JUSTIFICATION_CHOIX_TECHNIQUES.md#41-faq-utilisateur) (utilisation de l'application, erreurs courantes et solutions).
+
+## Démarrage rapide
+
+### Prérequis
+
+| Outil | Version |
+|-------|---------|
+| Java (JDK) | 21 |
+| Node.js | 22.22.3 ou plus récent (branche 22), ou 24.15 ou plus récent : exigence d'Angular 22 |
+| npm | 11 |
+| MySQL | 8 ou plus récent |
+
+Maven n'est pas à installer : le back fournit son wrapper (`mvnw`).
+
+### Organisation du dépôt
+
+```
+├── back/      API REST Spring Boot (Java 21, Maven)
+├── front/     Application Angular 22
+├── docs/      Maquettes, charte graphique, plans de test, captures et rapports
+├── JUSTIFICATION_CHOIX_TECHNIQUES.md   Documentation et rapport du projet
+└── README.md
+```
+
+### Lancer l'application
+
+1. **Base de données** : créer la base et son compte (voir [Base de données](#base-de-données)), une seule fois.
+2. **API** : configurer `back/.env` (voir [Configuration](#configuration)), puis lancer `./mvnw spring-boot:run` depuis `back/`. L'API répond sur `http://localhost:8080`.
+3. **Front** : depuis `front/`, `npm install` (la première fois), puis `npm start`. L'application s'ouvre sur `http://localhost:4200`.
+
+Pour essayer l'application avec des comptes déjà remplis, lancer l'API avec le profil `dev` (voir [Données de démonstration](#données-de-démonstration-profil-dev-uniquement)).
+
+### Documentation du projet
+
+| Document | Contenu |
+|----------|---------|
+| [JUSTIFICATION_CHOIX_TECHNIQUES.md](JUSTIFICATION_CHOIX_TECHNIQUES.md) | Architecture, choix techniques justifiés, modèle de données, rapports de tests, de performance et de revue technique, FAQ, supervision de l'IA, annexes (captures, maquettes, données) |
+| [Documentation de l'API](#documentation-de-lapi) | Endpoints et Swagger UI |
+| [docs/tests/securite.md](docs/tests/securite.md) | Protections de l'application et test qui prouve chacune d'elles |
+| [docs/tests/e2e.md](docs/tests/e2e.md) | Plan des tests end-to-end (Cypress) |
+| [docs/maquettes/charte-graphique.md](docs/maquettes/charte-graphique.md) | Couleurs, polices et tailles relevées dans les maquettes |
+| [docs/maquettes/maquettes-mdd.pdf](docs/maquettes/maquettes-mdd.pdf) | Maquettes des écrans (desktop et mobile) |
+
+La Javadoc du back se génère avec `./mvnw javadoc:javadoc` (depuis `back/`), dans `back/target/reports/apidocs/index.html`.
 
 ## Back
 
