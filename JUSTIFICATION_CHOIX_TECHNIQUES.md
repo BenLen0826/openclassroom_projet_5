@@ -1051,8 +1051,8 @@ Cette première version ne propose pas la réinitialisation d'un mot de passe ou
 - [x] Analyse des besoins front-end (liens avec les spécifications et les maquettes) — [Annexe A](#annexe-a--analyse-des-maquettes-et-des-besoins-front-end)
 - [x] Analyse du code existant — [Annexe B](#annexe-b--analyse-du-code-existant)
 - [x] Définition des données (schémas, formats, règles de validation et sécurisation) — voir [2.3](#23-api-et-schémas-de-données), [Sécurité et authentification](#sécurité-et-authentification) et [Librairies back-end](#librairies-back-end)
-- [ ] Rapports de couverture et de tests
-- [ ] Rapport de revue technique
+- [x] Rapports de couverture et de tests — voir [3.1 Stratégie de test](#31-stratégie-de-test) (résultats, couverture, outils) et le [plan de test de sécurité](docs/tests/securite.md)
+- [x] Rapport de revue technique — voir [3.3 Revue technique](#33-revue-technique) (points forts, points à améliorer, recommandations)
 
 ### Annexe A — Analyse des maquettes et des besoins front-end
 
