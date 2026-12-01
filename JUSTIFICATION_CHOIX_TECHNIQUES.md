@@ -622,7 +622,7 @@ La technique de l'`<aside>` était la méthode classique avant que `<dialog>` so
 | Avantages | Recommandé par les directives ; interface de rejeu pas à pas ; très documenté | Plus rapide, plusieurs navigateurs |
 | Inconvénients | Plus lent, un seul onglet | Écart supplémentaire avec les directives, sans gain décisif |
 
-**Mise en place de Cypress (étape 3)** : Cypress 16.2.1, lancé directement (`npm run cypress:run`, dans Chrome) pendant que l'application tourne (`npm start`). L'intégration Angular CLI `@cypress/schematic` (commande `ng e2e`) a été essayée puis retirée : avec un test volontairement faux, elle répondait quand même « succès » sans exécuter Cypress. Un outil de test qui ne signale pas les échecs donne une fausse confiance ; la commande directe, elle, échoue bien. Chrome est utilisé à la place d'Electron, le navigateur par défaut de Cypress, désormais déprécié.
+**Mise en place de Cypress (étape 3)** : Cypress 16.2.1, lancé directement (`npm run cypress:run`, dans Chrome) pendant que l'application tourne (`npm start`). L'intégration Angular CLI `@cypress/schematic` (commande `ng e2e`) a été essayée puis retirée : avec un test volontairement faux, elle répondait quand même « succès » sans exécuter Cypress. Un outil de test qui ne signale pas les échecs donne une fausse confiance ; la commande directe, elle, échoue bien. Chrome est utilisé à la place d'Electron, le navigateur par défaut de Cypress, désormais déprécié. Cypress a été mis à jour en 16.4.0 à l'étape 7 : la version 16.2.1 plantait avec Chrome 158 (voir l'[Annexe D.3](#d3-tests-end-to-end-cypress)).
 
 **Base des tests end-to-end (étape 7, choix de l'utilisateur du 25/11/2026)** : l'API est lancée avec un profil `e2e` sur une **base H2 en mémoire**, vide à chaque démarrage (seuls les thèmes sont insérés), par `./mvnw spring-boot:test-run` : la classe `TestMddApiApplication` active toujours ce profil, ce qui évite de démarrer par erreur sur MySQL en oubliant une option. Avant de lancer Cypress, le README demande de vérifier dans le log que la base est bien H2 (une API normale encore lancée sur le port 8080 ferait écrire les tests dans MySQL).
 
@@ -1204,27 +1204,27 @@ Exports des rapports générés le 01/12/2026 sur la branche `feature/annexes`. 
 
 #### D.3 Tests end-to-end (Cypress)
 
-Sortie de `npx cypress run` sur l'API de test (base H2) et le front lancé :
+Sortie de `npm run cypress:run` (Cypress 16.4.0, Chrome 158) sur l'API de test (base H2) et le front lancé :
 
 ```
      Spec                                              Tests  Passing  Failing  Pending  Skipped  
 ┌────────────────────────────────────────────────────────────────────────────────────────────────┐
 │ ✔  auth.cy.ts                               00:03        5        5        -        -        - │
 ├────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ ✔  comments.cy.ts                           928ms        1        1        -        -        - │
+│ ✔  comments.cy.ts                           816ms        1        1        -        -        - │
 ├────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ ✔  home.cy.ts                               438ms        1        1        -        -        - │
+│ ✔  home.cy.ts                               413ms        1        1        -        -        - │
 ├────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ ✔  posts.cy.ts                              00:01        2        2        -        -        - │
 ├────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ ✔  profile.cy.ts                            00:01        2        2        -        -        - │
 ├────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ ✔  topics.cy.ts                             716ms        1        1        -        -        - │
+│ ✔  topics.cy.ts                             685ms        1        1        -        -        - │
 └────────────────────────────────────────────────────────────────────────────────────────────────┘
-  ✔  All specs passed!                        00:08       12       12        -        -        -
+  ✔  All specs passed!                        00:07       12       12        -        -        -
 ```
 
-Navigateur : Electron (intégré à Cypress). Chrome 158, installé sur le poste après les premières exécutions (Chrome 157), fait planter Cypress 16.2.1 au passage d'un fichier de test au suivant (« `* is not a valid URL` ») : ce plantage est indépendant des tests, qui passent tous dans Electron.
+Avant la mise à jour de Cypress en 16.4.0, Chrome 158 (installé sur le poste après les premières exécutions, faites avec Chrome 157) faisait planter Cypress 16.2.1 au passage d'un fichier de test au suivant (« `* is not a valid URL` »). Ce plantage ne venait pas des tests, qui passaient tous dans Electron. La mise à jour l'a corrigé sans modifier aucun test : la suite passe de nouveau dans Chrome.
 
 ### Annexe E — Rapport de revue technique
 
