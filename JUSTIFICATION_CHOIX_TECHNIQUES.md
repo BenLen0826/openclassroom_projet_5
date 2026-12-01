@@ -35,6 +35,8 @@
    - [Annexe B — Analyse des maquettes et des besoins front-end](#annexe-b--analyse-des-maquettes-et-des-besoins-front-end)
      - [B.1 Écrans et spécifications](#b1-écrans-et-lien-avec-les-spécifications) · [B.2 Navigation et mise en page](#b2-navigation-et-mise-en-page) · [B.3 Composants](#b3-composants-front-end-identifiés) · [B.4 Données nécessaires](#b4-données-nécessaires-impact-sur-le-modèle-et-lapi) · [B.5 Points non précisés](#b5-points-non-précisés-par-la-maquette-à-trancher-sans-ajouter-de-fonctionnalité)
    - [Annexe C — Définition des données](#annexe-c--définition-des-données)
+   - [Annexe D — Rapports de couverture et de tests](#annexe-d--rapports-de-couverture-et-de-tests)
+   - [Annexe E — Rapport de revue technique](#annexe-e--rapport-de-revue-technique)
    - [Annexe F — Analyse du code existant](#annexe-f--analyse-du-code-existant)
 
 ---
@@ -1054,6 +1056,8 @@ Pièces justificatives, dans l'ordre du modèle :
 1. Captures d'écran de l'UI et vues principales — [Annexe A](#annexe-a--captures-décran)
 2. Analyse des besoins front-end (liens avec les spécifications et les maquettes) — [Annexe B](#annexe-b--analyse-des-maquettes-et-des-besoins-front-end)
 3. Définition des données (schémas, formats, règles de validation et sécurisation) — [Annexe C](#annexe-c--définition-des-données)
+4. Rapports de couverture et de tests (exports) — [Annexe D](#annexe-d--rapports-de-couverture-et-de-tests)
+5. Rapport de revue technique — [Annexe E](#annexe-e--rapport-de-revue-technique)
 
 En complément : analyse du code existant au démarrage du projet — [Annexe F](#annexe-f--analyse-du-code-existant).
 
@@ -1181,6 +1185,50 @@ Le modèle (entités, relations, diagramme) et les endpoints sont décrits en [2
 | Base de données | Compte MySQL dédié, limité à la base `mdd` et aux droits nécessaires |
 
 Chaque protection est prouvée par un test : voir le [plan de test de sécurité](docs/tests/securite.md).
+
+### Annexe D — Rapports de couverture et de tests
+
+Exports des rapports générés le 01/12/2026 sur la branche `feature/annexes`. Synthèse et analyse : [3.1 Stratégie de test](#31-stratégie-de-test). Les rapports HTML complets se régénèrent avec les commandes du README (`./mvnw clean verify`, `npx ng test --watch=false --coverage`).
+
+#### D.1 Couverture du back-end (JaCoCo)
+
+168 tests (JUnit, Mockito, MockMvc), tous verts. Lignes : 349 / 360 (96,9 %) ; branches : 62 / 80 (77,5 %).
+
+<img src="docs/rapports/couverture-back-jacoco.png" alt="Rapport de couverture JaCoCo du back-end" width="900">
+
+#### D.2 Couverture du front-end (Vitest)
+
+169 tests dans 30 fichiers, tous verts. Lignes : 646 / 659 (98,0 %) ; branches : 367 / 373 (98,4 %).
+
+<img src="docs/rapports/couverture-front-vitest.png" alt="Rapport de couverture Vitest du front-end" width="900">
+
+#### D.3 Tests end-to-end (Cypress)
+
+Sortie de `npx cypress run` sur l'API de test (base H2) et le front lancé :
+
+```
+     Spec                                              Tests  Passing  Failing  Pending  Skipped  
+┌────────────────────────────────────────────────────────────────────────────────────────────────┐
+│ ✔  auth.cy.ts                               00:03        5        5        -        -        - │
+├────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ✔  comments.cy.ts                           928ms        1        1        -        -        - │
+├────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ✔  home.cy.ts                               438ms        1        1        -        -        - │
+├────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ✔  posts.cy.ts                              00:01        2        2        -        -        - │
+├────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ✔  profile.cy.ts                            00:01        2        2        -        -        - │
+├────────────────────────────────────────────────────────────────────────────────────────────────┤
+│ ✔  topics.cy.ts                             716ms        1        1        -        -        - │
+└────────────────────────────────────────────────────────────────────────────────────────────────┘
+  ✔  All specs passed!                        00:08       12       12        -        -        -
+```
+
+Navigateur : Electron (intégré à Cypress). Chrome 158, installé sur le poste après les premières exécutions (Chrome 157), fait planter Cypress 16.2.1 au passage d'un fichier de test au suivant (« `* is not a valid URL` ») : ce plantage est indépendant des tests, qui passent tous dans Electron.
+
+### Annexe E — Rapport de revue technique
+
+Le rapport complet, daté du 25/11/2026, est en [3.3 Revue technique](#33-revue-technique) : méthode, points forts, points à améliorer, constat écarté, actions correctives appliquées et recommandations. Il n'est pas recopié ici pour éviter deux versions à tenir à jour. La revue de sécurité est détaillée dans le [plan de test de sécurité](docs/tests/securite.md), et les relectures de chaque tranche de développement en [4.2](#42-supervision-et-tâches-déléguées-à-lia).
 
 ### Annexe F — Analyse du code existant
 
