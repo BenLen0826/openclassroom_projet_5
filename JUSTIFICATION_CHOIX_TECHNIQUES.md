@@ -34,6 +34,7 @@
    - [Annexe A — Analyse des maquettes et des besoins front-end](#annexe-a--analyse-des-maquettes-et-des-besoins-front-end)
      - [A.1 Écrans et spécifications](#a1-écrans-et-lien-avec-les-spécifications) · [A.2 Navigation et mise en page](#a2-navigation-et-mise-en-page) · [A.3 Composants](#a3-composants-front-end-identifiés) · [A.4 Données nécessaires](#a4-données-nécessaires-impact-sur-le-modèle-et-lapi) · [A.5 Points non précisés](#a5-points-non-précisés-par-la-maquette-à-trancher-sans-ajouter-de-fonctionnalité)
    - [Annexe B — Analyse du code existant](#annexe-b--analyse-du-code-existant)
+   - [Annexe C — Captures d'écran](#annexe-c--captures-décran)
 
 ---
 
@@ -1046,7 +1047,7 @@ Cette première version ne propose pas la réinitialisation d'un mot de passe ou
 
 ## 5. Annexes
 
-- [ ] Captures d'écran de l'UI et vues principales
+- [x] Captures d'écran de l'UI et vues principales — [Annexe C](#annexe-c--captures-décran)
 - [x] Analyse des besoins front-end (liens avec les spécifications et les maquettes) — [Annexe A](#annexe-a--analyse-des-maquettes-et-des-besoins-front-end)
 - [x] Analyse du code existant — [Annexe B](#annexe-b--analyse-du-code-existant)
 - [x] Définition des données (schémas, formats, règles de validation et sécurisation) — voir [2.3](#23-api-et-schémas-de-données), [Sécurité et authentification](#sécurité-et-authentification) et [Librairies back-end](#librairies-back-end)
@@ -1128,3 +1129,29 @@ Style relevé : couleur principale violette (boutons, logo, lien actif), rouge p
 | Front-end | Page `home` de démonstration (logo, titre, bouton avec `alert`) | Ne correspond pas à l'écran d'accueil de la maquette | Remplacée à l'étape 5 / 6 |
 | Front-end | Angular Material, thème `deeppurple-amber` | Thème à adapter aux couleurs de la maquette | Material conservé à l'étape 1, puis retiré à l'étape 6 (24/11/2026) au profit du SCSS (voir [Interface utilisateur](#interface-utilisateur)) |
 | Front-end | Commentaire du routing suggérant des guards pour les routes privées | — | Repris dans la conception (guards) |
+
+### Annexe C — Captures d'écran
+
+Captures de l'application réelle (01/12/2026), prises automatiquement avec Cypress sur l'API de test (base H2) : ordinateur en 1440 × 900, mobile en 375 × 812. Les comptes `user1` et `user2`, les articles et les commentaires sont des données d'exemple. Fichiers en taille réelle dans [`docs/captures/`](docs/captures/).
+
+#### C.1 Écrans principaux
+
+| Écran | Ordinateur | Mobile |
+|-------|-----------|--------|
+| Accueil (non connecté) | <img src="docs/captures/01-accueil-desktop.png" alt="Accueil (non connecté), ordinateur" width="420"> | <img src="docs/captures/01-accueil-mobile.png" alt="Accueil (non connecté), mobile" width="160"> |
+| Inscription | <img src="docs/captures/02-inscription-desktop.png" alt="Inscription, ordinateur" width="420"> | <img src="docs/captures/02-inscription-mobile.png" alt="Inscription, mobile" width="160"> |
+| Connexion | <img src="docs/captures/03-connexion-desktop.png" alt="Connexion, ordinateur" width="420"> | <img src="docs/captures/03-connexion-mobile.png" alt="Connexion, mobile" width="160"> |
+| Fil d'actualité | <img src="docs/captures/04-fil-desktop.png" alt="Fil d'actualité, ordinateur" width="420"> | <img src="docs/captures/04-fil-mobile.png" alt="Fil d'actualité, mobile" width="160"> |
+| Article et commentaires | <img src="docs/captures/05-article-desktop.png" alt="Article et commentaires, ordinateur" width="420"> | <img src="docs/captures/05-article-mobile.png" alt="Article et commentaires, mobile" width="160"> |
+| Création d'un article | <img src="docs/captures/06-creation-desktop.png" alt="Création d'un article, ordinateur" width="420"> | <img src="docs/captures/06-creation-mobile.png" alt="Création d'un article, mobile" width="160"> |
+| Thèmes (« Déjà abonné » désactivé) | <img src="docs/captures/07-themes-desktop.png" alt="Thèmes (« Déjà abonné » désactivé), ordinateur" width="420"> | <img src="docs/captures/07-themes-mobile.png" alt="Thèmes (« Déjà abonné » désactivé), mobile" width="160"> |
+| Profil et abonnements | <img src="docs/captures/08-profil-desktop.png" alt="Profil et abonnements, ordinateur" width="420"> | <img src="docs/captures/08-profil-mobile.png" alt="Profil et abonnements, mobile" width="160"> |
+
+#### C.2 États particuliers
+
+| État | Capture |
+|------|---------|
+| Menu mobile ouvert (panneau à droite, fond assombri) | <img src="docs/captures/09-menu-mobile.png" alt="Menu mobile ouvert" width="160"> |
+| Inscription refusée : la règle du mot de passe s'affiche sous le champ | <img src="docs/captures/10-inscription-erreurs.png" alt="Inscription avec erreur de mot de passe" width="420"> |
+| Connexion refusée : « Identifiant ou mot de passe incorrect. » | <img src="docs/captures/11-connexion-erreur.png" alt="Connexion refusée" width="420"> |
+| Fil trié du plus ancien au plus récent (« Trier par ↑ ») | <img src="docs/captures/12-fil-tri-ancien.png" alt="Fil trié du plus ancien au plus récent" width="420"> |
