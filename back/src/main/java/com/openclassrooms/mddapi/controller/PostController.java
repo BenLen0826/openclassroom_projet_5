@@ -34,7 +34,12 @@ public class PostController {
 
     private final PostService postService;
 
-    /** Fil d'actualité de l'utilisateur connecté, du plus récent au plus ancien. */
+    /**
+     * Fil d'actualité de l'utilisateur connecté, du plus récent au plus ancien.
+     *
+     * @param jwt token de l'utilisateur connecté
+     * @return les articles des thèmes suivis (liste vide si aucun abonnement)
+     */
     @Operation(summary = "Fil d'actualité",
             description = "Articles des thèmes suivis par l'utilisateur connecté, du plus récent au plus ancien. "
                     + "Le tri inverse est fait par le front.")
@@ -46,7 +51,13 @@ public class PostController {
         return postService.getFeed(CurrentUser.id(jwt));
     }
 
-    /** Publication : l'auteur est déduit du token, la date est mise par le serveur. */
+    /**
+     * Publication : l'auteur est déduit du token, la date est mise par le serveur.
+     *
+     * @param jwt     token de l'utilisateur connecté
+     * @param request thème, titre et contenu de l'article
+     * @return l'article créé
+     */
     @Operation(summary = "Publier un article",
             description = "Thème, titre et contenu. L'auteur est l'utilisateur connecté et la date est fixée "
                     + "par le serveur : ils ne sont pas envoyés.")
@@ -63,7 +74,12 @@ public class PostController {
         return postService.create(CurrentUser.id(jwt), request);
     }
 
-    /** Un article, quel que soit son thème ; {@code 404} s'il n'existe pas. */
+    /**
+     * Un article, quel que soit son thème ; {@code 404} s'il n'existe pas.
+     *
+     * @param id identifiant de l'article
+     * @return l'article demandé
+     */
     @Operation(summary = "Consulter un article", description = "Thème, titre, auteur, date et contenu de l'article.")
     @ApiResponse(responseCode = "200", description = "Article trouvé")
     @ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré (corps vide)",

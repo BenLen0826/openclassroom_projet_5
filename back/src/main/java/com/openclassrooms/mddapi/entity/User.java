@@ -75,6 +75,13 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "topic_id"))
     private Set<Topic> subscriptions = new HashSet<>();
 
+    /**
+     * Crée un compte, sans abonnement ; l'identifiant et les dates sont remplis à l'enregistrement.
+     *
+     * @param username nom d'utilisateur
+     * @param email    e-mail
+     * @param password mot de passe déjà haché (BCrypt)
+     */
     public User(String username, String email, String password) {
         this.username = username;
         this.email = email;

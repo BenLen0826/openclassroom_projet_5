@@ -20,10 +20,25 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidPassword {
 
+    /**
+     * Message d'erreur affiché sous le champ.
+     *
+     * @return le message rappelant la règle du mot de passe
+     */
     String message() default "Le mot de passe doit contenir entre 8 et 72 caractères, dont un chiffre, "
             + "une minuscule, une majuscule et un caractère spécial.";
 
+    /**
+     * Groupes de validation (attribut imposé par Bean Validation, non utilisé).
+     *
+     * @return les groupes de validation
+     */
     Class<?>[] groups() default {};
 
+    /**
+     * Données associées à la contrainte (attribut imposé par Bean Validation, non utilisé).
+     *
+     * @return les données associées
+     */
     Class<? extends Payload>[] payload() default {};
 }

@@ -60,7 +60,11 @@ public class DevDataInitializer implements ApplicationRunner {
     private final CommentRepository commentRepository;
     private final PasswordEncoder passwordEncoder;
 
-    /** Ajoute les données de démonstration au démarrage, sauf si elles sont déjà présentes. */
+    /**
+     * Ajoute les données de démonstration au démarrage, sauf si elles sont déjà présentes.
+     *
+     * @param args arguments de démarrage (non utilisés)
+     */
     @Override
     @Transactional
     public void run(ApplicationArguments args) {

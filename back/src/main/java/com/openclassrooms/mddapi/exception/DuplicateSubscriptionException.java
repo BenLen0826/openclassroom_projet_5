@@ -10,6 +10,7 @@ package com.openclassrooms.mddapi.exception;
  */
 public class DuplicateSubscriptionException extends RuntimeException {
 
+    /** Crée l'exception avec un message fixe. */
     public DuplicateSubscriptionException() {
         super("Abonnement déjà enregistré.");
     }

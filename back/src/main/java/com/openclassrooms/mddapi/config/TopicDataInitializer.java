@@ -50,7 +50,11 @@ public class TopicDataInitializer implements ApplicationRunner {
 
     private final TopicRepository topicRepository;
 
-    /** Ajoute au démarrage les thèmes de référence absents (repérés par leur nom). */
+    /**
+     * Ajoute au démarrage les thèmes de référence absents (repérés par leur nom).
+     *
+     * @param args arguments de démarrage (non utilisés)
+     */
     @Override
     @Transactional
     public void run(ApplicationArguments args) {

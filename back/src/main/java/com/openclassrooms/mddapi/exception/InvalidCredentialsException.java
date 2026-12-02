@@ -8,6 +8,7 @@ package com.openclassrooms.mddapi.exception;
  */
 public class InvalidCredentialsException extends RuntimeException {
 
+    /** Crée l'exception avec le message commun aux deux cas d'échec. */
     public InvalidCredentialsException() {
         super("Identifiant ou mot de passe incorrect.");
     }

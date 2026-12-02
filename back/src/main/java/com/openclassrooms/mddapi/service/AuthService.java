@@ -40,6 +40,8 @@ public class AuthService {
      * L'e-mail est enregistré en minuscules et sans espaces autour, le nom
      * d'utilisateur sans espaces autour ; l'unicité ne tient pas compte de la casse.
      *
+     * @param request nom d'utilisateur, e-mail et mot de passe
+     * @return le token JWT du nouveau compte
      * @throws EmailAlreadyUsedException     si l'e-mail est déjà utilisé
      * @throws UsernameAlreadyUsedException  si le nom d'utilisateur est déjà utilisé
      * @throws AccountAlreadyExistsException si une inscription identique a été
@@ -78,6 +80,8 @@ public class AuthService {
      * la casse) : si un nom d'utilisateur est identique à l'e-mail d'un autre compte,
      * c'est le compte de l'e-mail qui est retenu.
      *
+     * @param request identifiant (e-mail ou nom d'utilisateur) et mot de passe
+     * @return le token JWT de l'utilisateur
      * @throws InvalidCredentialsException si le compte est inconnu ou le mot de passe
      *                                     faux (même message dans les deux cas)
      */

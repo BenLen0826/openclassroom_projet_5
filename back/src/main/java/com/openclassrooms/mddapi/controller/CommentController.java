@@ -34,7 +34,12 @@ public class CommentController {
 
     private final CommentService commentService;
 
-    /** Commentaires de l'article, du plus ancien au plus récent ; {@code 404} si l'article n'existe pas. */
+    /**
+     * Commentaires de l'article, du plus ancien au plus récent ; {@code 404} si l'article n'existe pas.
+     *
+     * @param postId identifiant de l'article
+     * @return les commentaires de l'article (liste vide si aucun)
+     */
     @Operation(summary = "Lister les commentaires d'un article", description = "Commentaires du plus ancien au plus récent.")
     @ApiResponse(responseCode = "200", description = "Liste des commentaires (vide si aucun)")
     @ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré (corps vide)",
@@ -46,7 +51,14 @@ public class CommentController {
         return commentService.getForPost(postId);
     }
 
-    /** Ajout d'un commentaire : l'auteur est déduit du token, la date est mise par le serveur. */
+    /**
+     * Ajout d'un commentaire : l'auteur est déduit du token, la date est mise par le serveur.
+     *
+     * @param jwt     token de l'utilisateur connecté
+     * @param postId  identifiant de l'article commenté
+     * @param request contenu du commentaire
+     * @return le commentaire créé
+     */
     @Operation(summary = "Commenter un article",
             description = "L'auteur est l'utilisateur connecté et la date est fixée par le serveur : "
                     + "ils ne sont pas envoyés.")

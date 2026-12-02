@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
  */
 public class PasswordValidator implements ConstraintValidator<ValidPassword, String> {
 
+    /** Message renvoyé quand le mot de passe dépasse 72 octets (caractères accentués). */
     public static final String MAX_BYTES_MESSAGE = "Mot de passe trop long.";
 
     /** BCrypt ne prend en compte que les 72 premiers octets du mot de passe. */
@@ -33,6 +34,10 @@ public class PasswordValidator implements ConstraintValidator<ValidPassword, Str
     /**
      * Vérifie la règle du mot de passe et la limite de 72 octets de BCrypt. Une valeur absente
      * ({@code null}) est acceptée : l'obligation est portée par {@code @NotBlank} quand elle s'applique.
+     *
+     * @param password mot de passe saisi
+     * @param context  contexte de validation, utilisé pour le message de dépassement des 72 octets
+     * @return {@code true} si le mot de passe est absent ou respecte la règle
      */
     @Override
     public boolean isValid(String password, ConstraintValidatorContext context) {

@@ -30,6 +30,8 @@ public class CommentService {
     /**
      * Commentaires d'un article, dans l'ordre chronologique.
      *
+     * @param postId identifiant de l'article
+     * @return les commentaires, du plus ancien au plus récent
      * @throws PostNotFoundException si l'article n'existe pas (une liste vide masquerait
      *                               une mauvaise adresse)
      */
@@ -45,6 +47,10 @@ public class CommentService {
      * Ajoute un commentaire. L'auteur est l'utilisateur du token, la date est remplie
      * par l'audit.
      *
+     * @param userId  identifiant de l'utilisateur connecté (auteur)
+     * @param postId  identifiant de l'article commenté
+     * @param request contenu du commentaire
+     * @return le commentaire créé
      * @throws PostNotFoundException si l'article n'existe pas
      * @throws UnknownUserException  si le compte du token n'existe plus
      */

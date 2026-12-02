@@ -7,6 +7,10 @@ import jakarta.validation.constraints.Size;
 /**
  * Données du formulaire de création d'un article. L'auteur et la date n'en font pas
  * partie : ils sont définis par le serveur (champs inconnus ignorés par Jackson).
+ *
+ * @param topicId identifiant du thème de l'article (obligatoire)
+ * @param title   titre (obligatoire, 255 caractères au plus)
+ * @param content contenu (obligatoire, 20 000 caractères au plus)
  */
 public record CreatePostRequest(
         @NotNull(message = "Le thème est obligatoire.")

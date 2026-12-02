@@ -20,6 +20,9 @@ final class UserLookup {
     /**
      * Compte de l'utilisateur, chargé depuis la base.
      *
+     * @param userRepository repository des comptes
+     * @param userId         identifiant de l'utilisateur (sujet du token)
+     * @return le compte
      * @throws UnknownUserException compte introuvable ({@code 401})
      */
     static User existingUser(UserRepository userRepository, Long userId) {
@@ -29,6 +32,8 @@ final class UserLookup {
     /**
      * Vérifie que le compte existe, sans le charger.
      *
+     * @param userRepository repository des comptes
+     * @param userId         identifiant de l'utilisateur (sujet du token)
      * @throws UnknownUserException compte introuvable ({@code 401})
      */
     static void requireExistingUser(UserRepository userRepository, Long userId) {

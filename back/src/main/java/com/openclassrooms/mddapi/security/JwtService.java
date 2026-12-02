@@ -22,6 +22,9 @@ public class JwtService {
     /**
      * Crée un token signé en HS256 dont le sujet est l'id de l'utilisateur
      * (l'e-mail et le nom d'utilisateur sont modifiables, l'id ne l'est pas).
+     *
+     * @param user utilisateur enregistré (avec son id)
+     * @return le token signé, valable pendant la durée configurée
      */
     public String generateToken(User user) {
         Instant issuedAt = Instant.now();

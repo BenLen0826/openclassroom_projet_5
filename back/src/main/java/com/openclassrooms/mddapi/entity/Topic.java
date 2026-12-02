@@ -33,6 +33,12 @@ public class Topic {
     @Column(nullable = false, length = 255)
     private String description;
 
+    /**
+     * Crée un thème ; l'identifiant est attribué à l'enregistrement.
+     *
+     * @param name        nom du thème (unique)
+     * @param description description du thème
+     */
     public Topic(String name, String description) {
         this.name = name;
         this.description = description;

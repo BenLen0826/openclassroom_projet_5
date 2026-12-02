@@ -28,6 +28,9 @@ public class TopicController {
     /**
      * Tous les thèmes, chacun avec {@code subscribed} pour l'utilisateur connecté (déduit du token,
      * jamais d'un paramètre de la requête).
+     *
+     * @param jwt token de l'utilisateur connecté
+     * @return tous les thèmes, avec leur état d'abonnement
      */
     @Operation(summary = "Lister les thèmes",
             description = "Tous les thèmes ; `subscribed` indique si l'utilisateur connecté y est abonné.")

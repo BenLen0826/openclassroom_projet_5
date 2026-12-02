@@ -6,6 +6,7 @@ package com.openclassrooms.mddapi.exception;
  */
 public class AccountAlreadyExistsException extends ConflictException {
 
+    /** Crée l'exception, sans champ précis (message commun à l'e-mail et au nom d'utilisateur). */
     public AccountAlreadyExistsException() {
         super("Cet e-mail ou ce nom d'utilisateur est déjà utilisé.", null);
     }

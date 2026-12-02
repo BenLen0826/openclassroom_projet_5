@@ -13,6 +13,9 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     /**
      * Commentaires d'un article, du plus ancien au plus récent (l'id départage deux
      * commentaires de la même date). L'auteur est lu dans la même requête.
+     *
+     * @param postId identifiant de l'article
+     * @return les commentaires de l'article, avec leur auteur
      */
     @Query("""
             select c from Comment c

@@ -25,6 +25,8 @@ public class TopicService {
     /**
      * Renvoie tous les thèmes, triés par nom, avec l'état d'abonnement de l'utilisateur.
      *
+     * @param userId identifiant de l'utilisateur connecté
+     * @return tous les thèmes, avec {@code subscribed}
      * @throws UnknownUserException si l'utilisateur du token n'existe plus
      */
     @Transactional(readOnly = true)

@@ -29,6 +29,8 @@ public class UserService {
     /**
      * Profil de l'utilisateur connecté (sans le mot de passe).
      *
+     * @param userId identifiant de l'utilisateur connecté
+     * @return le profil
      * @throws UnknownUserException compte supprimé depuis la création du token ({@code 401})
      */
     @Transactional(readOnly = true)
@@ -41,6 +43,9 @@ public class UserService {
      * e-mail ou nom n'est pas un conflit, seul un autre compte en est un. Le mot de
      * passe n'est re-haché que s'il est fourni. L'id ne change pas : le token reste valide.
      *
+     * @param userId  identifiant de l'utilisateur connecté
+     * @param request nouveau nom, nouvel e-mail et, si besoin, nouveau mot de passe
+     * @return le profil modifié
      * @throws EmailAlreadyUsedException     e-mail déjà utilisé par un autre compte
      * @throws UsernameAlreadyUsedException  nom déjà utilisé par un autre compte
      * @throws AccountAlreadyExistsException conflit détecté par la base (modification simultanée)

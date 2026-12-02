@@ -8,6 +8,10 @@ import jakarta.validation.constraints.Size;
 /**
  * Données du formulaire du profil. Mêmes règles que l'inscription pour le nom et
  * l'e-mail ; le mot de passe est facultatif : absent ou vide, il ne change pas.
+ *
+ * @param username nom d'utilisateur (obligatoire, 50 caractères au plus)
+ * @param email    e-mail (obligatoire, valide, 255 caractères au plus)
+ * @param password nouveau mot de passe, ou {@code null} pour le garder (règle de {@link ValidPassword})
  */
 public record UpdateProfileRequest(
         @NotBlank(message = "Le nom d'utilisateur est obligatoire.")

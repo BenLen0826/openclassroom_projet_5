@@ -22,13 +22,23 @@ import java.nio.charset.StandardCharsets;
 @EnableConfigurationProperties(JwtProperties.class)
 public class JwtConfig {
 
-    /** Génère les tokens à la connexion et à l'inscription, signés avec la clé secrète (HS256). */
+    /**
+     * Génère les tokens à la connexion et à l'inscription, signés avec la clé secrète (HS256).
+     *
+     * @param properties réglages du JWT (clé secrète)
+     * @return l'encodeur des tokens
+     */
     @Bean
     public JwtEncoder jwtEncoder(JwtProperties properties) {
         return new NimbusJwtEncoder(new ImmutableSecret<>(secretKey(properties)));
     }
 
-    /** Vérifie la signature et l'expiration du token de chaque requête qui en porte un (utilisé par Spring Security). */
+    /**
+     * Vérifie la signature et l'expiration du token de chaque requête qui en porte un (utilisé par Spring Security).
+     *
+     * @param properties réglages du JWT (clé secrète)
+     * @return le décodeur des tokens
+     */
     @Bean
     public JwtDecoder jwtDecoder(JwtProperties properties) {
         return NimbusJwtDecoder.withSecretKey(secretKey(properties))
