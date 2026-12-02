@@ -13,7 +13,8 @@ const LOAD_ERROR = 'Impossible de charger les articles. Réessayez plus tard.';
  * L'API renvoie le fil du plus récent au plus ancien ; l'inversion du tri se fait
  * ici, sans nouvelle requête (toutes les données sont déjà chargées, sans pagination).
  * Comme pour les thèmes, la liste est mémorisée avec le token du compte qui l'a
- * chargée : elle n'est jamais montrée à un autre compte.
+ * chargée : elle n'est jamais montrée à un autre compte. Le sens du tri l'est aussi :
+ * le compte suivant retrouve son fil du plus récent au plus ancien.
  */
 @Injectable({ providedIn: 'root' })
 export class PostStore {
@@ -24,11 +25,18 @@ export class PostStore {
     token: null,
     posts: [],
   });
-  private readonly _order = signal<SortOrder>('desc');
+  private readonly _order = signal<{ token: string | null; order: SortOrder }>({
+    token: null,
+    order: 'desc',
+  });
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
 
-  readonly order = this._order.asReadonly();
+  /** Sens choisi par le compte connecté ; du plus récent au plus ancien par défaut. */
+  readonly order = computed<SortOrder>(() => {
+    const chosen = this._order();
+    return chosen.token === this.authStore.token() ? chosen.order : 'desc';
+  });
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
 
@@ -36,7 +44,7 @@ export class PostStore {
   readonly posts = computed(() => {
     const loaded = this._loaded();
     const posts = loaded.token === this.authStore.token() ? loaded.posts : [];
-    return this._order() === 'desc' ? posts : [...posts].reverse();
+    return this.order() === 'desc' ? posts : [...posts].reverse();
   });
 
   load(): void {
@@ -57,6 +65,7 @@ export class PostStore {
 
   /** Du plus récent au plus ancien, ou l'inverse. */
   toggleOrder(): void {
-    this._order.update((order) => (order === 'desc' ? 'asc' : 'desc'));
+    const order = this.order() === 'desc' ? 'asc' : 'desc';
+    this._order.set({ token: this.authStore.token(), order });
   }
 }

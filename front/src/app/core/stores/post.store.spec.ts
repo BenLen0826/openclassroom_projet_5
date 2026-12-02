@@ -100,4 +100,20 @@ describe('PostStore', () => {
     expect(afterLogout).toEqual([]);
     expect(store.posts()).toEqual([]);
   });
+
+  it('shows the next account its feed newest first, whatever the previous order', () => {
+    // Arrange : le premier compte inverse le tri
+    store.load();
+    store.toggleOrder();
+    const authStore = TestBed.inject(AuthStore);
+
+    // Act : déconnexion, puis connexion d'un autre compte
+    authStore.logout();
+    authStore.login({ identifier: 'b', password: 'x' }).subscribe();
+    store.load();
+
+    // Assert
+    expect(store.order()).toBe('desc');
+    expect(ids()).toEqual([3, 2, 1]);
+  });
 });
