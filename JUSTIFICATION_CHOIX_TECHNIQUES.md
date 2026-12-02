@@ -25,6 +25,7 @@
    - [3.1 Stratégie de test](#31-stratégie-de-test)
    - [3.2 Rapport de performance et optimisation](#32-rapport-de-performance-et-optimisation)
    - [3.3 Revue technique](#33-revue-technique)
+   - [3.4 Conformité et données personnelles](#34-conformité-et-données-personnelles)
 4. [Documentation utilisateur et supervision](#4-documentation-utilisateur-et-supervision)
    - [4.1 FAQ utilisateur](#41-faq-utilisateur)
    - [4.2 Supervision et tâches déléguées à l'IA](#42-supervision-et-tâches-déléguées-à-lia)
@@ -651,6 +652,8 @@ Les tests suivent les bonnes pratiques visées : nommage explicite, isolation, s
 | Javadoc | Toutes les classes et tous les membres publics du back, vérifiée par `./mvnw javadoc:javadoc -Ddoclint=all` |
 | Commits et branches | `FRONT` / `BACK` / `PROJET : type - description` ; Gitflow `main` / `dev` / `feature/*` / `release/*` |
 
+**Impact des outils de qualité sur la maintenabilité** : chaque règle est vérifiée par une commande qui échoue en cas d'écart, et non seulement en relecture. ESLint bloque les erreurs courantes, les `console.log` et les fautes d'accessibilité des templates ; Prettier garde un format unique, donc des différences de code limitées aux vrais changements ; les seuils de couverture (70 %) font échouer `./mvnw verify` et `ng test --coverage` si des tests disparaissent ; MapStruct refuse de compiler un champ non converti ; la Javadoc est vérifiée par `javadoc:javadoc`. Une régression est ainsi repérée avant la fusion, et un autre développeur reprend un code homogène et documenté.
+
 #### Design patterns
 
 Récapitulatif des patterns qui découlent des choix précédents.
@@ -931,6 +934,7 @@ Constats vérifiés, non corrigés dans le MVP (décision de l'utilisateur), cla
 | Point | Où | Constat | Recommandation |
 |-------|----|---------|----------------|
 | Connexion sans limite de tentatives | `/api/auth/login` (`AuthService.login`) | On peut essayer des mots de passe sans limite (force brute). Un compte inconnu répond aussi plus vite qu'un mauvais mot de passe (pas de calcul BCrypt), ce qui permet de deviner les comptes existants ; l'inscription le révèle déjà (limite assumée dans le [plan de test de sécurité](docs/tests/securite.md)) | Limiter le nombre de tentatives (ex. Bucket4j) ; comparer avec un hash factice quand le compte est inconnu |
+| Modification du profil sans le mot de passe actuel | `PUT /api/users/me` (`UserService.updateMe`) | Un token volé (valable 7 jours) suffit à changer l'e-mail et le mot de passe, donc à prendre le compte ; les tokens déjà émis restent valides après un changement de mot de passe | Demander le mot de passe actuel avant de modifier l'e-mail ou le mot de passe (champ absent de la maquette) ; refuser les tokens émis avant le dernier changement |
 | Tests sur H2, pas sur MySQL | Tests d'intégration | H2 ne reproduit pas toutes les règles de MySQL (ex. taille maximale d'une colonne `TEXT`) | Tests d'intégration sur un vrai MySQL (Testcontainers) |
 | Configuration de production écrite en dur | `environment.ts` (`apiUrl` = `localhost:8080`) ; `index.html` | Sans effet en local ; à traiter avant une mise en ligne. Le token étant dans `localStorage`, aucune politique de sécurité du contenu (CSP) ne vient renforcer la protection contre le XSS | URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` |
 | Commentaires : pas d'état « chargement » | `comment-section.ts` / `.html` | « Aucun commentaire pour l'instant » s'affiche pendant le chargement, et le formulaire est déjà actif : un commentaire envoyé à ce moment peut disparaître de l'écran (pas de la base) si la liste arrive après | Afficher la liste et le formulaire une fois la liste chargée (réglerait aussi en partie le décalage de mise en page relevé par Lighthouse) |
@@ -953,10 +957,26 @@ Pendant le développement, chaque tranche a été relue par un relecteur indépe
 
 #### Recommandations
 
-1. **Avant une mise en ligne** : limiter les tentatives de connexion ; URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` ; pipeline d'intégration continue (build, tests, lint, Cypress).
+1. **Avant une mise en ligne** : HTTPS obligatoire (le token circule dans chaque requête) ; limiter les tentatives de connexion ; URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` ; pipeline d'intégration continue (build, tests, lint, Cypress) ; mot de passe actuel demandé pour modifier l'e-mail ou le mot de passe ; pages « Mentions légales » et « Politique de confidentialité » (voir [3.4](#34-conformité-et-données-personnelles)).
 2. **Fiabilité des tests** : tests d'intégration sur MySQL (Testcontainers).
 3. **Expérience utilisateur** : état de chargement des commentaires ; erreur des thèmes sur la création d'article ; contraste du gris à revoir avec la designer.
-4. **Évolutions hors MVP** : pagination du fil ; token court avec renouvellement (*refresh token*) ; migrations versionnées de la base (Flyway) ; modification et suppression des articles et commentaires.
+4. **Évolutions hors MVP** : pagination du fil ; token court avec renouvellement (*refresh token*) ; migrations versionnées de la base (Flyway) ; modification et suppression des articles et commentaires ; suppression du compte.
+
+### 3.4 Conformité et données personnelles
+
+L'application traite des données personnelles : la conformité au RGPD et les mentions légales relèvent d'ORION, éditeur de MDD ; cette section décrit ce que le MVP met en œuvre et ce qu'il reste à faire avant une ouverture au public.
+
+| Sujet | Dans le MVP |
+|-------|-------------|
+| Données collectées | E-mail, nom d'utilisateur (affiché comme auteur des articles et commentaires), mot de passe haché en BCrypt, abonnements, articles et commentaires, dates de création. Aucune donnée sensible, aucune donnée demandée au-delà des spécifications |
+| Finalité | Fonctionnement du réseau social interne : connexion, fil d'actualité, publication |
+| Destinataires | Les membres connectés voient le nom d'utilisateur, les articles et les commentaires ; l'e-mail et les abonnements ne sont visibles que par leur titulaire. Aucun service tiers : ni publicité, ni mesure d'audience, polices hébergées dans l'application |
+| Stockage dans le navigateur | Seul le token de connexion, dans le `localStorage` : il est strictement nécessaire au service demandé, donc sans bandeau de consentement (lignes directrices de la CNIL sur les traceurs) |
+| Droits des personnes | Accès et rectification depuis la page Profil. Effacement : la suppression du compte n'existe pas dans le MVP (absente des spécifications) ; une demande passe par l'administrateur |
+| Conservation | Tant que le compte existe |
+| Sécurité | Voir l'[Annexe C.3](#c3-sécurisation-des-données) et le [plan de test de sécurité](docs/tests/securite.md) : mots de passe hachés, accès par token, aucune donnée personnelle dans les logs |
+
+**À ajouter avant une ouverture au public** (hors du périmètre du MVP interne, absent des spécifications et des maquettes) : une page « Mentions légales » (éditeur, hébergeur, contact) et une page « Politique de confidentialité » reprenant le tableau ci-dessus, accessibles sans être connecté ; la suppression du compte par l'utilisateur ; une durée de conservation des comptes inactifs.
 
 ---
 
