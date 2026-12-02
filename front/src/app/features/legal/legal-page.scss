@@ -1,0 +1,34 @@
+// Pages légales (mentions légales, politique de confidentialité) : texte courant, sections espacées.
+:host {
+  display: block;
+}
+
+.legal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  > app-back-link {
+    align-self: flex-start;
+  }
+
+  // Titres de section à la taille du texte (le h2 global, fait pour les cartes, est plus petit)
+  h2 {
+    font-size: var(--font-size-body);
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: var(--space-md);
+  }
+
+  a {
+    text-decoration: underline;
+  }
+}
