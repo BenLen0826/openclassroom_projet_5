@@ -1,17 +1,21 @@
 package com.openclassrooms.mddapi.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * Données du formulaire de connexion.
  * <p>
- * Pas de règle de mot de passe ici : seule l'inscription (et plus tard la
- * modification du profil) l'impose.
+ * Pas de règle de mot de passe ici : seules l'inscription et la modification du
+ * profil l'imposent.
  *
- * @param identifier e-mail ou nom d'utilisateur
+ * @param identifier e-mail ou nom d'utilisateur (255 caractères au plus, comme la colonne de l'e-mail :
+ *                   évite deux recherches en base sur une valeur démesurée)
+ * @param password   mot de passe (obligatoire)
  */
 public record LoginRequest(
         @NotBlank(message = "L'identifiant est obligatoire.")
+        @Size(max = 255, message = "L'identifiant ne doit pas dépasser 255 caractères.")
         String identifier,
 
         @NotBlank(message = "Le mot de passe est obligatoire.")

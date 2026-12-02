@@ -210,6 +210,14 @@ class AuthControllerIntegrationTest {
     }
 
     @Test
+    void login_withIdentifierOver255Characters_returns400() throws Exception {
+        login("a".repeat(256), PASSWORD)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors.identifier")
+                        .value("L'identifiant ne doit pas dépasser 255 caractères."));
+    }
+
+    @Test
     void login_tokenPassesSecurity() throws Exception {
         // Arrange
         register("bob", "bob@mail.fr", PASSWORD).andExpect(status().isCreated());
