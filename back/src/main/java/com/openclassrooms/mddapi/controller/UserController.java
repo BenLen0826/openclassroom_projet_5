@@ -29,7 +29,12 @@ public class UserController {
 
     private final UserService userService;
 
-    /** Profil de l'utilisateur connecté (id, nom et e-mail, jamais le mot de passe). */
+    /**
+     * Profil de l'utilisateur connecté (id, nom et e-mail, jamais le mot de passe).
+     *
+     * @param jwt token de l'utilisateur connecté
+     * @return le profil de l'utilisateur
+     */
     @Operation(summary = "Consulter son profil", description = "Identifiant, nom d'utilisateur et e-mail (jamais le mot de passe).")
     @ApiResponse(responseCode = "200", description = "Profil de l'utilisateur connecté")
     @ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré (corps vide)",
@@ -42,6 +47,10 @@ public class UserController {
     /**
      * Modification du profil ; mot de passe vide = inchangé. {@code 400} si un champ est invalide,
      * {@code 409} si le nom ou l'e-mail est déjà pris par un autre compte.
+     *
+     * @param jwt     token de l'utilisateur connecté
+     * @param request nouveau nom, nouvel e-mail et, si besoin, nouveau mot de passe
+     * @return le profil modifié
      */
     @Operation(summary = "Modifier son profil",
             description = "Nom d'utilisateur, e-mail et, si besoin, mot de passe (vide = inchangé). Le token reste valable.")

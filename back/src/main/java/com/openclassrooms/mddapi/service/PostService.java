@@ -31,6 +31,8 @@ public class PostService {
     /**
      * Fil d'actualité : articles des thèmes suivis, du plus récent au plus ancien.
      *
+     * @param userId identifiant de l'utilisateur connecté
+     * @return les articles du fil
      * @throws UnknownUserException si le compte du token n'existe plus
      */
     @Transactional(readOnly = true)
@@ -43,6 +45,9 @@ public class PostService {
      * Publie un article. L'auteur est l'utilisateur du token, la date est remplie par
      * l'audit : rien ne vient de la requête à part le thème, le titre et le contenu.
      *
+     * @param userId  identifiant de l'utilisateur connecté (auteur)
+     * @param request thème, titre et contenu
+     * @return l'article créé
      * @throws TopicNotFoundException si le thème n'existe pas
      */
     @Transactional
@@ -55,6 +60,10 @@ public class PostService {
     /**
      * Un article, lisible par tout utilisateur connecté (même s'il ne suit pas son
      * thème : l'auteur doit pouvoir ouvrir l'article qu'il vient de créer).
+     *
+     * @param postId identifiant de l'article
+     * @return l'article demandé
+     * @throws PostNotFoundException si l'article n'existe pas
      */
     @Transactional(readOnly = true)
     public PostDto getById(Long postId) {

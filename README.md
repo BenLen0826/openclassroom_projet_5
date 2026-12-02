@@ -1,6 +1,52 @@
 # MDD (Monde de Dév)
 
+MDD est un réseau social pour développeurs : on s'y abonne à des thèmes de programmation, on consulte un fil d'actualité des articles de ces thèmes, on publie des articles et on les commente. Ce dépôt contient le MVP, destiné à un déploiement interne.
+
 Utilisateurs : voir la [FAQ](JUSTIFICATION_CHOIX_TECHNIQUES.md#41-faq-utilisateur) (utilisation de l'application, erreurs courantes et solutions).
+
+## Démarrage rapide
+
+### Prérequis
+
+| Outil | Version |
+|-------|---------|
+| Java (JDK) | 21 |
+| Node.js | 22.22.3 ou plus récent (branche 22), ou 24.15 ou plus récent : exigence d'Angular 22 |
+| npm | 11 |
+| MySQL | 8 ou plus récent |
+
+Maven n'est pas à installer : le back fournit son wrapper (`mvnw`).
+
+### Organisation du dépôt
+
+```
+├── back/      API REST Spring Boot (Java 21, Maven)
+├── front/     Application Angular 22
+├── docs/      Maquettes, charte graphique, plans de test, captures et rapports
+├── JUSTIFICATION_CHOIX_TECHNIQUES.md   Documentation et rapport du projet
+└── README.md
+```
+
+### Lancer l'application
+
+1. **Base de données** : créer la base et son compte (voir [Base de données](#base-de-données)), une seule fois.
+2. **API** : configurer `back/.env` (voir [Configuration](#configuration)), puis lancer `./mvnw spring-boot:run` depuis `back/`. L'API répond sur `http://localhost:8080`.
+3. **Front** : depuis `front/`, `npm install` (la première fois), puis `npm start`. L'application s'ouvre sur `http://localhost:4200`.
+
+Pour essayer l'application avec des comptes déjà remplis, lancer l'API avec le profil `dev` (voir [Données de démonstration](#données-de-démonstration-profil-dev-uniquement)).
+
+### Documentation du projet
+
+| Document | Contenu |
+|----------|---------|
+| [JUSTIFICATION_CHOIX_TECHNIQUES.md](JUSTIFICATION_CHOIX_TECHNIQUES.md) | Architecture, choix techniques justifiés, modèle de données, rapports de tests, de performance et de revue technique, FAQ, supervision de l'IA, annexes (captures, maquettes, données) |
+| [Documentation de l'API](#documentation-de-lapi) | Endpoints et Swagger UI |
+| [docs/tests/securite.md](docs/tests/securite.md) | Protections de l'application et test qui prouve chacune d'elles |
+| [docs/tests/e2e.md](docs/tests/e2e.md) | Plan des tests end-to-end (Cypress) |
+| [docs/maquettes/charte-graphique.md](docs/maquettes/charte-graphique.md) | Couleurs, polices et tailles relevées dans les maquettes |
+| [docs/maquettes/maquettes-mdd.pdf](docs/maquettes/maquettes-mdd.pdf) | Maquettes des écrans (desktop et mobile) |
+
+La Javadoc du back se génère avec `./mvnw javadoc:javadoc` (depuis `back/`), dans `back/target/reports/apidocs/index.html`.
 
 ## Back
 
@@ -26,6 +72,14 @@ Les identifiants de la base et la clé JWT sont lus dans des variables d'environ
 
 1. Copier `back/.env.example` en `back/.env` (ce fichier est ignoré par Git).
 2. Renseigner `DB_USERNAME`, `DB_PASSWORD` et `JWT_SECRET` (au moins 32 caractères).
+
+| Variable | Rôle | Valeur par défaut |
+|----------|------|-------------------|
+| `DB_URL` | Adresse JDBC de la base | `jdbc:mysql://localhost:3306/mdd` |
+| `DB_USERNAME`, `DB_PASSWORD` | Compte MySQL de l'API (`mdd_user`) | aucune (obligatoires) |
+| `JWT_SECRET` | Clé de signature des tokens, au moins 32 caractères : l'API refuse de démarrer sinon | aucune (obligatoire) |
+| `SERVER_PORT` | Port de l'API | `8080` |
+| `CORS_ALLOWED_ORIGIN` | Seule origine autorisée à appeler l'API (adresse du front) | `http://localhost:4200` |
 
 Une variable définie dans le système est prioritaire sur le fichier `.env`.
 
@@ -95,6 +149,7 @@ L'URL de l'API est définie dans `src/environments/environment.development.ts` (
 | `npm test` | Lance les tests unitaires (Vitest) |
 | `npx ng test --watch=false --coverage` | Lance les tests une fois, génère le rapport de couverture `coverage/` et échoue si la couverture est inférieure à 70 % |
 | `npm run lint` | Analyse le code avec ESLint (TypeScript, Angular, accessibilité des templates) |
+| `npm run format:check` | Vérifie que le code respecte le formatage Prettier |
 | `npm run build` | Compile l'application dans `dist/` |
 | `npm run cypress:run` | Lance les tests end-to-end Cypress dans Chrome, sans interface (voir ci-dessous) |
 | `npm run cypress:open` | Ouvre l'interface de Cypress pour lancer et suivre les tests pas à pas |
@@ -123,3 +178,12 @@ Les tests créent de vrais comptes et articles. Ils utilisent donc une **API de 
 5. Lancer les tests, depuis `front/` : `npm run cypress:run` (ou `npm run cypress:open` pour les suivre pas à pas).
 
 ⚠️ Utiliser `spring-boot:test-run` et non `spring-boot:run` : ce dernier ne voit pas la configuration de test et se connecterait à la base MySQL.
+
+## Déploiement
+
+Le MVP est prévu pour un déploiement interne. Pour le construire et le lancer hors de l'environnement de développement :
+
+1. **Base de données** : créer la base et le compte avec `back/sql/init-database.sql` (voir [Base de données](#base-de-données)) ; Hibernate crée les tables au premier démarrage.
+2. **API** : depuis `back/`, `./mvnw clean package` produit `target/mdd-api-0.0.1-SNAPSHOT.jar` (les tests sont lancés pendant la construction). Le lancer avec `java -jar mdd-api-0.0.1-SNAPSHOT.jar` (Java 21), les variables de la [configuration](#configuration) étant définies dans l'environnement du serveur (`CORS_ALLOWED_ORIGIN` = adresse publique du front). Ne pas activer le profil `dev`.
+3. **Front** : renseigner l'adresse publique de l'API dans `front/src/environments/environment.ts` (`apiUrl`), puis `npm run build` depuis `front/`. Les fichiers à publier sont dans `front/dist/front/browser/` : les servir avec un serveur web (Nginx, Apache…) qui renvoie `index.html` pour toute adresse inconnue, afin que les routes d'Angular (`/posts`, `/topics`…) fonctionnent au rechargement.
+4. **Avant une ouverture au public** : voir les recommandations de la [revue technique](JUSTIFICATION_CHOIX_TECHNIQUES.md#recommandations) (HTTPS, limite des tentatives de connexion, en-tête CSP, Swagger réservé au profil `dev`) et la [conformité](JUSTIFICATION_CHOIX_TECHNIQUES.md#34-conformité-et-données-personnelles) (mentions légales, politique de confidentialité).

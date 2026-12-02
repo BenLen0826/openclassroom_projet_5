@@ -28,7 +28,12 @@ public class SubscriptionController {
 
     private final SubscriptionService subscriptionService;
 
-    /** Abonnement à un thème ({@code 204}) ; déjà abonné : sans effet ; {@code 404} si le thème n'existe pas. */
+    /**
+     * Abonnement à un thème ({@code 204}) ; déjà abonné : sans effet ; {@code 404} si le thème n'existe pas.
+     *
+     * @param jwt     token de l'utilisateur connecté
+     * @param topicId identifiant du thème
+     */
     @Operation(summary = "S'abonner à un thème", description = "Sans effet si l'utilisateur est déjà abonné.")
     @ApiResponse(responseCode = "204", description = "Abonnement enregistré (ou déjà existant)")
     @ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré (corps vide)",
@@ -41,7 +46,12 @@ public class SubscriptionController {
         subscriptionService.subscribe(CurrentUser.id(jwt), topicId);
     }
 
-    /** Désabonnement d'un thème ({@code 204}) ; {@code 404} si le thème n'existe pas. */
+    /**
+     * Désabonnement d'un thème ({@code 204}) ; {@code 404} si le thème n'existe pas.
+     *
+     * @param jwt     token de l'utilisateur connecté
+     * @param topicId identifiant du thème
+     */
     @Operation(summary = "Se désabonner d'un thème", description = "Sans effet si l'utilisateur n'était pas abonné.")
     @ApiResponse(responseCode = "204", description = "Désabonnement enregistré")
     @ApiResponse(responseCode = "401", description = "Token absent, invalide ou expiré (corps vide)",

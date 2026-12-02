@@ -10,6 +10,12 @@ import org.mapstruct.Mapper;
 @Mapper
 public interface TopicMapper {
 
-    /** {@code subscribed} ne vient pas du thème : il dépend de l'utilisateur connecté. */
+    /**
+     * Convertit un thème. {@code subscribed} ne vient pas du thème : il dépend de l'utilisateur connecté.
+     *
+     * @param topic      thème à convertir
+     * @param subscribed {@code true} si l'utilisateur connecté suit ce thème
+     * @return le DTO du thème
+     */
     TopicDto toDto(Topic topic, boolean subscribed);
 }

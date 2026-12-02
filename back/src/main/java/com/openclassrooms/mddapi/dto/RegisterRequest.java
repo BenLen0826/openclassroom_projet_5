@@ -5,7 +5,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Données du formulaire d'inscription. */
+/**
+ * Données du formulaire d'inscription.
+ *
+ * @param username nom d'utilisateur (obligatoire, 50 caractères au plus)
+ * @param email    e-mail (obligatoire, valide, 255 caractères au plus)
+ * @param password mot de passe (obligatoire, règle de {@link ValidPassword})
+ */
 public record RegisterRequest(
         @NotBlank(message = "Le nom d'utilisateur est obligatoire.")
         @Size(max = 50, message = "Le nom d'utilisateur ne doit pas dépasser 50 caractères.")

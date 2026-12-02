@@ -3,7 +3,11 @@ package com.openclassrooms.mddapi.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Nouveau commentaire : seulement le contenu ; l'auteur et la date sont définis par le serveur. */
+/**
+ * Nouveau commentaire : seulement le contenu ; l'auteur et la date sont définis par le serveur.
+ *
+ * @param content texte du commentaire (obligatoire, 20 000 caractères au plus)
+ */
 public record CreateCommentRequest(
         @NotBlank(message = "Le commentaire est obligatoire.")
         // Même limite que les articles : colonne TEXT de MySQL (65 535 octets)

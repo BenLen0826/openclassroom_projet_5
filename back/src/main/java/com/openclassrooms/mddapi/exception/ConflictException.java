@@ -11,8 +11,15 @@ import lombok.Getter;
 @Getter
 public abstract class ConflictException extends RuntimeException {
 
+    /** Champ du formulaire en cause, ou {@code null} si aucun champ précis. */
     private final String field;
 
+    /**
+     * Crée le conflit.
+     *
+     * @param message message affiché à l'utilisateur
+     * @param field   champ du formulaire en cause, ou {@code null} si aucun
+     */
     protected ConflictException(String message, String field) {
         super(message);
         this.field = field;

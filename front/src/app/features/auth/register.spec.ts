@@ -74,6 +74,20 @@ describe('Register', () => {
     expect(authService.register).not.toHaveBeenCalled();
   });
 
+  it('treats a username made only of spaces as empty and calls nothing', async () => {
+    // Arrange
+    await type('username', '   ');
+    await type('email', 'bob@mail.fr');
+    await type('password', 'Secret1!');
+
+    // Act
+    await send();
+
+    // Assert
+    expect(errorUnder('username')).toBe("Le nom d'utilisateur est obligatoire.");
+    expect(authService.register).not.toHaveBeenCalled();
+  });
+
   it('does not show the password rule before any input', () => {
     expect(page.textContent).not.toContain(PASSWORD_RULE_MESSAGE);
     expect(passwordInput().hasAttribute('aria-describedby')).toBe(false);

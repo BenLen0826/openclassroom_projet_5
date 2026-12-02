@@ -35,7 +35,12 @@ public class AuthController {
 
     private final AuthService authService;
 
-    /** Inscription : l'utilisateur est connecté directement (token renvoyé). */
+    /**
+     * Inscription : l'utilisateur est connecté directement (token renvoyé).
+     *
+     * @param request nom d'utilisateur, e-mail et mot de passe
+     * @return le token JWT du nouveau compte
+     */
     @Operation(summary = "Créer un compte",
             description = "Inscrit l'utilisateur et le connecte directement : la réponse contient son token JWT. "
                     + "Mot de passe : au moins 8 caractères, dont 1 chiffre, 1 minuscule, 1 majuscule et 1 caractère spécial.")
@@ -50,7 +55,12 @@ public class AuthController {
         return authService.register(request);
     }
 
-    /** Connexion par e-mail ou nom d'utilisateur. */
+    /**
+     * Connexion par e-mail ou nom d'utilisateur.
+     *
+     * @param request identifiant (e-mail ou nom d'utilisateur) et mot de passe
+     * @return le token JWT de l'utilisateur
+     */
     @Operation(summary = "Se connecter",
             description = "Connexion par e-mail ou nom d'utilisateur (champ `identifier`) et mot de passe. "
                     + "Le token renvoyé est valable 7 jours.")

@@ -30,7 +30,15 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    /** {@code 400} : la liste des erreurs par champ, pour les afficher sous les champs. */
+    /**
+     * {@code 400} : la liste des erreurs par champ, pour les afficher sous les champs.
+     *
+     * @param ex      erreurs de validation du corps de la requête
+     * @param headers en-têtes de la réponse
+     * @param status  statut de la réponse ({@code 400})
+     * @param request requête en cours
+     * @return l'erreur au format ProblemDetail, avec {@code errors} (un message par champ)
+     */
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(
             MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
@@ -90,13 +98,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    /** Abonnement simultané en double : l'abonnement existe, la demande est satisfaite. */
+    /**
+     * Abonnement simultané en double : l'abonnement existe, la demande est satisfaite.
+     *
+     * @param ex abonnement refusé par la base car déjà enregistré
+     * @return une réponse {@code 204} sans corps
+     */
     @ExceptionHandler(DuplicateSubscriptionException.class)
     public ResponseEntity<Void> handleDuplicateSubscription(DuplicateSubscriptionException ex) {
         return ResponseEntity.noContent().build();
     }
 
-    /** Toute autre erreur : message générique, détail technique uniquement dans le log. */
+    /**
+     * Toute autre erreur : message générique, détail technique uniquement dans le log.
+     *
+     * @param ex erreur inattendue
+     * @return l'erreur {@code 500} au format ProblemDetail
+     */
     @ExceptionHandler(Exception.class)
     public ProblemDetail handleUnexpected(Exception ex) {
         log.error("Erreur inattendue", ex);

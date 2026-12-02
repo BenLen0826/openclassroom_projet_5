@@ -14,7 +14,6 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * Configuration de Spring Security : API sans session, authentifiée par JWT.
- * <p>
  * <ul>
  *   <li>CSRF désactivé : le token est envoyé dans l'en-tête {@code Authorization},
  *       jamais dans un cookie, donc un site tiers ne peut pas l'utiliser à la place
@@ -32,6 +31,10 @@ public class SecurityConfig {
      * ainsi que le renvoi interne vers {@code /error} ; toute autre route exige un token JWT valide
      * (refus par défaut). API sans session ni CSRF (le token passe par
      * l'en-tête {@code Authorization}, pas par un cookie).
+     *
+     * @param http configuration HTTP de Spring Security
+     * @return la chaîne de filtres de sécurité
+     * @throws Exception si la configuration échoue
      */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -50,7 +53,11 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Hachage des mots de passe avec BCrypt (jamais stockés en clair). */
+    /**
+     * Hachage des mots de passe avec BCrypt (jamais stockés en clair).
+     *
+     * @return l'encodeur BCrypt
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

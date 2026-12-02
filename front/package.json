@@ -8,6 +8,7 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "lint": "ng lint",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"cypress/**/*.ts\" \"*.{ts,js}\"",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run --browser chrome"
   },

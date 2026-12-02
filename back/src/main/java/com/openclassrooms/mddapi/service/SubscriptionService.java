@@ -29,6 +29,8 @@ public class SubscriptionService {
     /**
      * Abonne l'utilisateur au thème ; sans effet s'il est déjà abonné.
      *
+     * @param userId  identifiant de l'utilisateur connecté
+     * @param topicId identifiant du thème
      * @throws UnknownUserException compte du token introuvable ({@code 401})
      * @throws TopicNotFoundException thème inexistant ({@code 404})
      * @throws DuplicateSubscriptionException même abonnement envoyé deux fois en même temps
@@ -55,6 +57,8 @@ public class SubscriptionService {
     /**
      * Désabonne l'utilisateur du thème ; sans effet s'il n'y était pas abonné.
      *
+     * @param userId  identifiant de l'utilisateur connecté
+     * @param topicId identifiant du thème
      * @throws UnknownUserException compte du token introuvable ({@code 401})
      * @throws TopicNotFoundException thème inexistant ({@code 404})
      */

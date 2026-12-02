@@ -6,6 +6,7 @@ package com.openclassrooms.mddapi.exception;
  */
 public class UnknownUserException extends RuntimeException {
 
+    /** Crée l'exception avec un message invitant à se reconnecter. */
     public UnknownUserException() {
         super("Session invalide. Reconnectez-vous.");
     }

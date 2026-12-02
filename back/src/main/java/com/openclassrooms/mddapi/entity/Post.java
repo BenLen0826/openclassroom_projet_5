@@ -53,6 +53,14 @@ public class Post {
     @JoinColumn(name = "topic_id", nullable = false)
     private Topic topic;
 
+    /**
+     * Crée un article ; l'identifiant et la date sont remplis à l'enregistrement.
+     *
+     * @param title   titre
+     * @param content contenu
+     * @param author  auteur (utilisateur connecté)
+     * @param topic   thème de l'article
+     */
     public Post(String title, String content, User author, Topic topic) {
         this.title = title;
         this.content = content;

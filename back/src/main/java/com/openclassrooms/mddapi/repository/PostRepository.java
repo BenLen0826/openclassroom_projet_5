@@ -14,6 +14,9 @@ public interface PostRepository extends JpaRepository<Post, Long> {
      * Fil d'actualité : articles des thèmes suivis, du plus récent au plus ancien
      * (l'id départage deux articles de la même date). L'auteur et le thème sont lus
      * dans la même requête, pour éviter une requête par article.
+     *
+     * @param userId identifiant de l'utilisateur
+     * @return les articles du fil, avec leur auteur et leur thème
      */
     @Query("""
             select p from Post p

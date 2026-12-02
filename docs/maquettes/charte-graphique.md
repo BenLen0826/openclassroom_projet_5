@@ -24,7 +24,7 @@ Les couleurs de l'export PDF sont exactes (lues dans le fichier, pas estimées �
 |----------------------|-------|--------|--------|
 | `--color-primary` | Boutons, logo, lien actif de l'en-tête, bordures des champs, icône d'envoi | `#7763C5` | PDF |
 | `--color-primary-hover` | Bouton survolé (absent de la maquette) | `#6652B3` (violet assombri de 10 %) | Validée |
-| `--color-primary-alt` | Second violet, présent 3 fois (à confirmer à l'intégration : icône de profil active ou icône d'envoi) | `#6C5CCF` | PDF |
+| *(non retenu)* | Second violet, présent 3 fois dans le PDF ; aucun élément de l'application ne l'utilise à l'intégration : pas de jeton créé | `#6C5CCF` | PDF |
 | `--color-on-primary` | Texte des boutons violets | `#FFFFFF` | PDF |
 | `--color-danger` | Lien « Se déconnecter », messages d'erreur | `#A40F0F` | PDF |
 | `--color-text` | Texte principal | `#000000` | PDF |

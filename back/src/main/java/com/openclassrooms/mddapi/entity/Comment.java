@@ -51,6 +51,13 @@ public class Comment {
     @JoinColumn(name = "post_id", nullable = false)
     private Post post;
 
+    /**
+     * Crée un commentaire ; l'identifiant et la date sont remplis à l'enregistrement.
+     *
+     * @param content texte du commentaire
+     * @param author  auteur (utilisateur connecté)
+     * @param post    article commenté
+     */
     public Comment(String content, User author, Post post) {
         this.content = content;
         this.author = author;

@@ -12,7 +12,7 @@
       }
     </div>
 
-    <!-- Formulaire seulement si la liste est chargée : sinon un commentaire envoyé resterait invisible -->
+    <!-- Formulaire masqué si la liste n'a pas pu être chargée : sinon un commentaire envoyé resterait invisible -->
     <form class="comments__form" [formGroup]="form" (ngSubmit)="send()" novalidate>
       <div class="comments__input">
         <label for="content" class="visually-hidden">Écrivez ici votre commentaire</label>

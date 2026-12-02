@@ -25,6 +25,7 @@
    - [3.1 Stratégie de test](#31-stratégie-de-test)
    - [3.2 Rapport de performance et optimisation](#32-rapport-de-performance-et-optimisation)
    - [3.3 Revue technique](#33-revue-technique)
+   - [3.4 Conformité et données personnelles](#34-conformité-et-données-personnelles)
 4. [Documentation utilisateur et supervision](#4-documentation-utilisateur-et-supervision)
    - [4.1 FAQ utilisateur](#41-faq-utilisateur)
    - [4.2 Supervision et tâches déléguées à l'IA](#42-supervision-et-tâches-déléguées-à-lia)
@@ -149,7 +150,8 @@ src/app/
 │   ├── topics/            # Liste des thèmes
 │   └── profile/           # Profil
 └── shared/
-    ├── components/        # Carte de thème, bouton retour…
+    ├── components/        # Carte de thème, carte d'article, commentaire, bouton retour
+    ├── forms/             # Messages de validation, lecture des erreurs du serveur
     └── validators/        # Validateur du mot de passe
 ```
 
@@ -211,7 +213,7 @@ Piste proposée : base relationnelle MySQL avec Spring Data JPA (préféré à S
 | JaCoCo · `@vitest/coverage-v8` | Couverture de code | [jacoco.org](https://www.jacoco.org/jacoco/trunk/doc/) · [vitest.dev/guide/coverage](https://vitest.dev/guide/coverage) | Mesurer la couverture (objectif ≥ 70 %) et produire les rapports | Outils de référence côté Java et côté Vitest ; seuil vérifié par Maven |
 | Cypress | Tests end-to-end | [docs.cypress.io](https://docs.cypress.io) | Tester le parcours complet dans un navigateur | Recommandé par les directives, interface de rejeu pas à pas (voir [Tests back-end et end-to-end](#tests-back-end-et-end-to-end)) |
 | Maven (wrapper) · Angular CLI · npm 11 | Outils de build | [maven.apache.org](https://maven.apache.org/guides/) · [angular.dev/tools/cli](https://angular.dev/tools/cli) | Compiler, tester et empaqueter le back et le front | Déjà en place, standards de chaque écosystème (voir [Outils de build et conventions](#outils-de-build-et-conventions)) |
-| Prettier · ESLint (`angular-eslint`) · SonarLint | Qualité et conventions de code | [prettier.io](https://prettier.io) · [github.com/angular-eslint](https://github.com/angular-eslint/angular-eslint) · [sonarsource.com/products/sonarlint](https://www.sonarsource.com/products/sonarlint/) | Formater et analyser le code automatiquement | Prettier déjà configuré ; ESLint est le linter officiel conseillé par Angular ; SonarLint cité par les directives (voir [Outils de build et conventions](#outils-de-build-et-conventions)) |
+| Prettier · ESLint (`angular-eslint`) | Qualité et conventions de code | [prettier.io](https://prettier.io) · [github.com/angular-eslint](https://github.com/angular-eslint/angular-eslint) | Formater et analyser le code automatiquement | Prettier déjà configuré ; ESLint est le linter officiel conseillé par Angular ; chacun vérifié par une commande (voir [Outils de build et conventions](#outils-de-build-et-conventions)) |
 | Git et GitHub, un seul repository | Gestion de code | [docs.github.com](https://docs.github.com) | Versionner le front et le back ensemble | Imposé par ORION |
 
 #### Avantages et inconvénients
@@ -243,7 +245,7 @@ Piste proposée : base relationnelle MySQL avec Spring Data JPA (préféré à S
 | JaCoCo / coverage-v8 | Rapports HTML lisibles, seuil bloquant possible | Une couverture élevée ne garantit pas des tests pertinents |
 | Cypress | Parcours utilisateur réel, rejeu visuel ; recommandé par les directives | Plus lent ; nécessite le front et le back lancés |
 | Maven / Angular CLI | Déjà en place, aucune installation (wrapper) | Configuration Maven verbeuse (XML) |
-| Prettier / ESLint / SonarLint | Style homogène et erreurs détectées dans l'IDE | Outils de développement à maintenir à jour (ex. alerte `npm audit` modérée dans la chaîne ESLint, sans impact sur l'application livrée) |
+| Prettier / ESLint | Style homogène ; erreurs détectées dans l'IDE et par une commande (`npm run lint`, `npm run format:check`) | Outils de développement à maintenir à jour (ex. alerte `npm audit` modérée dans la chaîne ESLint, sans impact sur l'application livrée) |
 | Git / GitHub, un seul repository | Historique partagé, revue par pull request ; front et back versionnés ensemble | Deux chaînes de build dans un même repository ; organisation des dossiers à garder rigoureuse |
 
 #### Choix des versions
@@ -483,7 +485,7 @@ L'état partagé du MVP est réduit : l'utilisateur connecté, ses abonnements (
 |-------------------------|-----------|
 | `AuthStore` | Utilisateur connecté, token |
 | `TopicStore` | Liste des thèmes, abonnements de l'utilisateur |
-| `PostStore` | Fil d'articles, sens du tri, article consulté |
+| `PostStore` | Fil d'articles et sens du tri, mémorisés pour le compte connecté |
 
 Chaque store est un service injectable (`providedIn: 'root'`) qui garde son état dans des `signal()` privés, l'expose en lecture seule (`asReadonly()`) et en valeurs calculées (`computed()`), et ne le modifie que par ses propres méthodes. Les appels HTTP restent dans des services dédiés (un par ressource de l'API), utilisés par les stores : les services communiquent avec l'API, les stores gèrent l'état (principe de responsabilité unique).
 
@@ -637,18 +639,20 @@ Les tests suivent les bonnes pratiques visées : nommage explicite, isolation, s
 
 #### Outils de build et conventions
 
-**Décision (11/11/2026) :** outils de build inchangés ; **Prettier** + **ESLint** côté front, **SonarLint** dans l'IDE.
+**Décision (11/11/2026, révisée le 02/12/2026) :** outils de build inchangés ; **Prettier** + **ESLint** côté front. SonarLint, d'abord prévu dans l'IDE, n'a laissé aucune trace d'analyse : il a été retiré de la liste des outils à la revue finale (décision de l'utilisateur).
 
 - **Build** : **Maven** avec le wrapper `mvnw` (aucune installation) côté back ; **Angular CLI** (builder esbuild) et **npm 11** côté front. Gradle n'apporterait rien et remettrait en cause le socle initial.
 
 | Sujet | Convention |
 |-------|------------|
-| Formatage front | Prettier (déjà configuré, `.prettierrc`) et `.editorconfig` |
+| Formatage front | Prettier (déjà configuré, `.prettierrc`) et `.editorconfig` ; vérifié par `npm run format:check` |
 | Analyse statique front | ESLint via `angular-eslint` (ajouté avec `ng add angular-eslint`, `npm run lint`), règles recommandées TypeScript, Angular et accessibilité des templates |
-| Style back | Conventions Java standard, formatage de l'IDE ; SonarLint dans l'IDE |
+| Style back | Conventions Java standard, formatage de l'IDE |
 | Langue | Code en anglais (classes, variables, endpoints) ; textes de l'interface, documentation et commits en français |
-| Javadoc | Services et méthodes publiques non évidentes |
+| Javadoc | Toutes les classes et tous les membres publics du back, vérifiée par `./mvnw javadoc:javadoc -Ddoclint=all` (seuls restent signalés les constructeurs implicites, sans code à documenter : générés par Lombok ou absents) |
 | Commits et branches | `FRONT` / `BACK` / `PROJET : type - description` ; Gitflow `main` / `dev` / `feature/*` / `release/*` |
+
+**Impact des outils de qualité sur la maintenabilité** : chaque règle est vérifiée par une commande qui échoue en cas d'écart, et non seulement en relecture. ESLint bloque les erreurs courantes, les `console.log` et les fautes d'accessibilité des templates ; Prettier garde un format unique, donc des différences de code limitées aux vrais changements ; les seuils de couverture (70 %) font échouer `./mvnw verify` et `ng test --coverage` si des tests disparaissent ; MapStruct refuse de compiler un champ non converti ; la Javadoc est vérifiée par `javadoc:javadoc`. Une régression est ainsi repérée avant la fusion, et un autre développeur reprend un code homogène et documenté.
 
 #### Design patterns
 
@@ -667,7 +671,7 @@ Récapitulatif des patterns qui découlent des choix précédents.
 | **Guard** | Front : `authGuard`, `guestGuard` | Contrôler l'accès aux routes | S |
 | **Store** (état centralisé, flux unidirectionnel) | Front : services Angular avec signals (`AuthStore`, `TopicStore`, `PostStore`) | Une seule source de vérité par domaine ; les composants lisent l'état et appellent des méthodes | S |
 | **Observer** (réactivité) | Front : signals et `HttpClient` (Observables RxJS) | Mettre l'interface à jour automatiquement quand l'état change | — |
-| **Composants conteneurs / de présentation** | Front : pages de `features/` (conteneurs) et composants de `shared/` (présentation, `input()` / `output()`) | Réutiliser l'affichage (ex. carte de thème) sans dupliquer la logique | S, O |
+| **Composants conteneurs / de présentation** | Front : pages de `features/` (conteneurs) et composants de `shared/` (présentation : `input()` et projection de contenu `<ng-content>`) | Réutiliser l'affichage (ex. carte de thème) sans dupliquer la logique | S, O |
 
 #### Communication front-end / back-end
 
@@ -729,7 +733,7 @@ Chaque décision rejoint le tableau des choix une fois tranchée. La piste indiq
 - [x] **Documentation de l'API** : springdoc-openapi, tableau dans le README ; collection Postman en outil personnel, non livré (voir [Librairies back-end](#librairies-back-end)).
 - [x] **Design patterns** : récapitulatif (voir [Design patterns](#design-patterns)).
 - [x] **Communication front / back** : JSON, Bearer JWT, `ProblemDetail`, CORS (voir [Communication front-end / back-end](#communication-front-end--back-end)).
-- [x] **Conventions de code** : Prettier, ESLint, SonarLint, code en anglais, commits normés (voir [Outils de build et conventions](#outils-de-build-et-conventions)).
+- [x] **Conventions de code** : Prettier, ESLint, code en anglais, commits normés (voir [Outils de build et conventions](#outils-de-build-et-conventions)).
 
 ### 2.3 API et schémas de données
 
@@ -814,7 +818,7 @@ Toutes les routes sont préfixées par `/api`. 🔒 = JWT obligatoire (en-tête 
 | Code | Cas |
 |------|-----|
 | `400` | Validation échouée, avec la liste des erreurs par champ |
-| `401` | Token absent ou invalide ; identifiants incorrects à la connexion |
+| `401` | Identifiants incorrects à la connexion ; token absent, invalide ou expiré (dans ce cas, corps vide et en-tête `WWW-Authenticate`, pas de `ProblemDetail`) |
 | `404` | Thème ou article introuvable |
 | `409` | E-mail ou nom d'utilisateur déjà utilisé |
 
@@ -930,6 +934,7 @@ Constats vérifiés, non corrigés dans le MVP (décision de l'utilisateur), cla
 | Point | Où | Constat | Recommandation |
 |-------|----|---------|----------------|
 | Connexion sans limite de tentatives | `/api/auth/login` (`AuthService.login`) | On peut essayer des mots de passe sans limite (force brute). Un compte inconnu répond aussi plus vite qu'un mauvais mot de passe (pas de calcul BCrypt), ce qui permet de deviner les comptes existants ; l'inscription le révèle déjà (limite assumée dans le [plan de test de sécurité](docs/tests/securite.md)) | Limiter le nombre de tentatives (ex. Bucket4j) ; comparer avec un hash factice quand le compte est inconnu |
+| Modification du profil sans le mot de passe actuel | `PUT /api/users/me` (`UserService.updateMe`) | Un token volé (valable 7 jours) suffit à changer l'e-mail et le mot de passe, donc à prendre le compte ; les tokens déjà émis restent valides après un changement de mot de passe | Demander le mot de passe actuel avant de modifier l'e-mail ou le mot de passe (champ absent de la maquette) ; refuser les tokens émis avant le dernier changement |
 | Tests sur H2, pas sur MySQL | Tests d'intégration | H2 ne reproduit pas toutes les règles de MySQL (ex. taille maximale d'une colonne `TEXT`) | Tests d'intégration sur un vrai MySQL (Testcontainers) |
 | Configuration de production écrite en dur | `environment.ts` (`apiUrl` = `localhost:8080`) ; `index.html` | Sans effet en local ; à traiter avant une mise en ligne. Le token étant dans `localStorage`, aucune politique de sécurité du contenu (CSP) ne vient renforcer la protection contre le XSS | URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` |
 | Commentaires : pas d'état « chargement » | `comment-section.ts` / `.html` | « Aucun commentaire pour l'instant » s'affiche pendant le chargement, et le formulaire est déjà actif : un commentaire envoyé à ce moment peut disparaître de l'écran (pas de la base) si la liste arrive après | Afficher la liste et le formulaire une fois la liste chargée (réglerait aussi en partie le décalage de mise en page relevé par Lighthouse) |
@@ -952,10 +957,26 @@ Pendant le développement, chaque tranche a été relue par un relecteur indépe
 
 #### Recommandations
 
-1. **Avant une mise en ligne** : limiter les tentatives de connexion ; URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` ; pipeline d'intégration continue (build, tests, lint, Cypress).
+1. **Avant une mise en ligne** : HTTPS obligatoire (le token circule dans chaque requête) ; limiter les tentatives de connexion ; URL de l'API par environnement ; en-tête CSP ; Swagger réservé au profil `dev` ; pipeline d'intégration continue (build, tests, lint, Cypress) ; mot de passe actuel demandé pour modifier l'e-mail ou le mot de passe ; pages « Mentions légales » et « Politique de confidentialité » (voir [3.4](#34-conformité-et-données-personnelles)).
 2. **Fiabilité des tests** : tests d'intégration sur MySQL (Testcontainers).
 3. **Expérience utilisateur** : état de chargement des commentaires ; erreur des thèmes sur la création d'article ; contraste du gris à revoir avec la designer.
-4. **Évolutions hors MVP** : pagination du fil ; token court avec renouvellement (*refresh token*) ; migrations versionnées de la base (Flyway) ; modification et suppression des articles et commentaires.
+4. **Évolutions hors MVP** : pagination du fil ; token court avec renouvellement (*refresh token*) ; migrations versionnées de la base (Flyway) ; modification et suppression des articles et commentaires ; suppression du compte.
+
+### 3.4 Conformité et données personnelles
+
+L'application traite des données personnelles : la conformité au RGPD et les mentions légales relèvent d'ORION, éditeur de MDD ; cette section décrit ce que le MVP met en œuvre et ce qu'il reste à faire avant une ouverture au public.
+
+| Sujet | Dans le MVP |
+|-------|-------------|
+| Données collectées | E-mail, nom d'utilisateur (affiché comme auteur des articles et commentaires), mot de passe haché en BCrypt, abonnements, articles et commentaires, dates de création. Aucune donnée sensible, aucune donnée demandée au-delà des spécifications |
+| Finalité | Fonctionnement du réseau social interne : connexion, fil d'actualité, publication |
+| Destinataires | Les membres connectés voient le nom d'utilisateur, les articles et les commentaires ; l'e-mail et les abonnements ne sont visibles que par leur titulaire. Aucun service tiers : ni publicité, ni mesure d'audience, polices hébergées dans l'application |
+| Stockage dans le navigateur | Seul le token de connexion, dans le `localStorage` : il est strictement nécessaire au service demandé, donc sans bandeau de consentement (lignes directrices de la CNIL sur les traceurs) |
+| Droits des personnes | Accès et rectification depuis la page Profil. Effacement : la suppression du compte n'existe pas dans le MVP (absente des spécifications) ; une demande passe par l'administrateur |
+| Conservation | Tant que le compte existe |
+| Sécurité | Voir l'[Annexe C.3](#c3-sécurisation-des-données) et le [plan de test de sécurité](docs/tests/securite.md) : mots de passe hachés, accès par token, aucune donnée personnelle dans les logs |
+
+**À ajouter avant une ouverture au public** (hors du périmètre du MVP interne, absent des spécifications et des maquettes) : une page « Mentions légales » (éditeur, hébergeur, contact) et une page « Politique de confidentialité » reprenant le tableau ci-dessus, accessibles sans être connecté ; la suppression du compte par l'utilisateur ; une durée de conservation des comptes inactifs.
 
 ---
 
@@ -1045,6 +1066,8 @@ Cette première version ne propose pas la réinitialisation d'un mot de passe ou
 | Étape 7, FAQ utilisateur (`feature/faq`) : cas d'usage, erreurs courantes et solutions, limites de la version | Claude Code | Répondre à la directive de l'étape 7 (« FAQ : cas d'usage, erreurs courantes et solutions ») | Structure validée par l'utilisateur ; partie « Ce que MDD ne permet pas encore » proposée par l'IA (non demandée), gardée par l'utilisateur en version courte. Messages, libellés des boutons et redirections relevés dans le code du front et du back plutôt que de mémoire (ex. « Se désabonner » dans le profil, arrivée sur le fil après l'inscription, retour à la connexion sur un `401`) |
 | Étape 7, annexes (`feature/annexes`) : annexes remises dans l'ordre du modèle (A à E, plus F pour le code existant), 20 captures d'écran (Annexe A), définition des données (Annexe C), exports des rapports de couverture et de tests (Annexe D) | Claude Code | Compléter les annexes prévues par le modèle du document ; les captures, d'abord prévues à la main par l'utilisateur, ont été déléguées à l'IA à sa demande | Captures prises par un script Cypress **jetable** (supprimé ensuite, non commité) sur l'API de test (H2) : MySQL jamais touché ; l'IA s'est arrêtée pour demander l'accord de l'utilisateur quand son API normale occupait le port 8080. Défauts vus en relisant les images, puis corrigés : captures « ordinateur » coupées à droite (fenêtre de Chrome trop petite pour 1440 px, « Thèmes » et l'icône de profil absents) ; page d'inscription non capturée (token resté dans le navigateur). Chaque image relue ; chaque chemin de l'annexe vérifié. Images à valider par l'utilisateur. **Écart relevé par l'utilisateur** : la liste des annexes ne suivait ni l'ordre ni le contenu du modèle (données réduites à des liens, aucun export de rapport) → annexes réordonnées, références renommées (« Annexe A.3 » devenue « B.3 »), 46 ancres internes vérifiées par un script. Règles de l'Annexe C relevées dans les DTO, les entités et les services. Rapports régénérés avant l'export (168 tests back, 169 front). **Problème découvert** : la suite Cypress plantait dans Chrome 158 (mis à jour sur le poste depuis le 25/11) ; plantage reproduit deux fois, isolé (chaque fichier passe seul, deux fichiers sans lien plantent), puis confirmé en lançant la suite dans Electron : 12 tests verts |
 | Étape 7, correctif Cypress (`fix/cypress-chrome`) : mise à jour de Cypress de 16.2.1 en 16.4.0, puis mise à jour de la documentation (Annexe D.3, mise en place de Cypress en 2.2) | Claude Code (méthode superpowers : diagnostic, vérification avant de conclure) | Faire repasser les tests end-to-end dans Chrome après la mise à jour du poste en Chrome 158 | Plantage découvert par l'IA pendant l'export des rapports, reproduit deux fois et isolé (chaque fichier passe seul ; navigateur Electron : 12 tests verts) avant toute correction. Deux options présentées à l'utilisateur (mise à jour de Cypress ou passage à Electron, navigateur déprécié par Cypress) ; **mise à jour choisie par l'utilisateur**. Correction isolée sur une branche à part ; seuls `package.json` et `package-lock.json` changent, aucun test modifié. Vérifié : `npm run cypress:run` dans Chrome 158, 12/12, deux fois de suite, API de test sur H2 (MySQL jamais touché). Documentation mise à jour après la fusion des annexes, pour éviter un conflit dans ce tableau |
+| Étape 8, finalisation (`feature/finalisation`) : état des lieux du code et du dépôt, README complété pour un nouveau lecteur, README généré par Angular CLI supprimé | Claude Code (méthode superpowers : vérification avant de conclure) | Appliquer les directives de l'étape 8 : code nettoyé, bonnes pratiques vérifiées, code documenté, dépôt à jour et compréhensible | Toutes les vérifications relancées sur `dev` avant toute modification : `./mvnw clean verify` (168 tests, seuil de couverture respecté), génération de la Javadoc sans erreur ni avertissement, lint, 169 tests front, build de production ; aucun `TODO`, `console.log`, `System.out` ni `printStackTrace`. Prettier signalait 114 fichiers : vérifié, seules les fins de ligne Windows créées par Git sur le poste étaient en cause (`--end-of-line auto` : aucun écart), aucun fichier modifié. Les 26 branches feature et fix sont toutes fusionnées dans `dev`. README : présentation, prérequis (version de Node relevée dans les exigences d'Angular 22 installé), organisation du dépôt, ordre de démarrage et liens vers la documentation ; ancres vérifiées par un script. `front/README.md` (texte par défaut d'Angular CLI, en anglais) supprimé : il faisait doublon avec le README racine. **Décisions de l'utilisateur** : suppression des branches fusionnées et création de la release reportées |
+| Étape 8, revue finale selon la grille d'auto-évaluation (`feature/finalisation`) : audit des critères, puis corrections | Claude Code (méthode superpowers : relecture indépendante, tests écrits avant le code, vérification avant de conclure) | Vérifier chaque critère de la grille d'auto-évaluation et combler les manques avant la livraison | Audit confié à trois relecteurs IA indépendants (front ; back, API et sécurité ; tests, qualité et documentation), en lecture seule ; chaque constat vérifié dans le code par l'IA principale avant d'être présenté. **Manques relevés** : aucune mention de conformité (données personnelles, mentions légales), déploiement non décrit, Javadoc incomplète, SonarLint annoncé sans trace d'usage. **Décisions de l'utilisateur** : tout corriger ; SonarLint retiré de la documentation plutôt que lancé. Corrections : §3.4 « Conformité et données personnelles » (pages légales proposées seulement avant une ouverture au public : absentes des spécifications) ; section « Déploiement » et tableau des variables d'environnement dans le README ; Javadoc complétée par un agent limité aux commentaires (87 manques relevés par `javadoc -Xdoclint`, plus d'autres masqués par la limite de 100 avertissements), diff contrôlé ligne à ligne : aucune ligne de code modifiée ; nom d'utilisateur fait d'espaces refusé dès le front ; sens du tri mémorisé pour chaque compte ; `@Size` sur l'identifiant de connexion ; commande `format:check` ; code mort (`app.scss` vide, jeton de couleur inutilisé) ; documentation réalignée sur le code (`PostStore`, `<ng-content>`, `shared/forms/`, `401` sans `ProblemDetail`). Nouveau point à améliorer reconnu : modification de l'e-mail et du mot de passe sans redemander le mot de passe actuel. Chaque nouveau test vu en échec avant sa correction. Résultat : `clean verify` OK, 169 tests back ; 172 tests front, lint, format et build OK ; 12 tests e2e verts dans Chrome |
 
 ---
 
@@ -1159,7 +1182,7 @@ Le modèle (entités, relations, diagramme) et les endpoints sont décrits en [2
 | Utilisateur | Nom d'utilisateur | Obligatoire, 50 caractères au plus ; espaces autour retirés ; unique, sans tenir compte des majuscules | `VARCHAR(50)`, unique |
 | Utilisateur | E-mail | Obligatoire, format e-mail, 255 caractères au plus ; espaces autour retirés ; enregistré en minuscules ; unique | `VARCHAR(255)`, unique |
 | Utilisateur | Mot de passe | Obligatoire à l'inscription ; de 8 à 72 caractères (72 octets au plus, limite de BCrypt), dont au moins un chiffre, une minuscule, une majuscule et un caractère spécial ; facultatif dans le profil (vide = inchangé) | Haché en BCrypt, `VARCHAR(255)` |
-| Connexion | Identifiant | Obligatoire ; e-mail ou nom d'utilisateur, sans tenir compte des majuscules | — |
+| Connexion | Identifiant | Obligatoire, 255 caractères au plus ; e-mail ou nom d'utilisateur, sans tenir compte des majuscules | — |
 | Thème | Nom, description | Données de référence insérées au démarrage, jamais saisies par l'utilisateur | `VARCHAR(50)` unique, `VARCHAR(255)` |
 | Article | Thème | Obligatoire ; le thème doit exister (sinon `404`) | Clé étrangère |
 | Article | Titre | Obligatoire, 255 caractères au plus ; espaces autour retirés | `VARCHAR(255)` |

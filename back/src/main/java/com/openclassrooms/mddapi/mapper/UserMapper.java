@@ -8,5 +8,11 @@ import org.mapstruct.Mapper;
 @Mapper
 public interface UserMapper {
 
+    /**
+     * Convertit un compte, sans le mot de passe.
+     *
+     * @param user compte à convertir
+     * @return le DTO du profil
+     */
     UserDto toDto(User user);
 }
