@@ -11,6 +11,7 @@ export type AccountField = 'username' | 'email' | 'password';
 export const ACCOUNT_FIELD_MESSAGES: Record<AccountField, Record<string, string>> = {
   username: {
     required: "Le nom d'utilisateur est obligatoire.",
+    pattern: "Le nom d'utilisateur est obligatoire.",
     maxlength: "Le nom d'utilisateur ne doit pas dépasser 50 caractères.",
   },
   email: {

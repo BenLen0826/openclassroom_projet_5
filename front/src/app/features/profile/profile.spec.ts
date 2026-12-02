@@ -96,6 +96,17 @@ describe('Profile', () => {
     expect(userService.updateMe).not.toHaveBeenCalled();
   });
 
+  it('treats a username made only of spaces as empty and calls nothing', async () => {
+    await render();
+    await type('username', '   ');
+
+    saveButton().click();
+    await fixture.whenStable();
+
+    expect(errorUnder('username')).toBe("Le nom d'utilisateur est obligatoire.");
+    expect(userService.updateMe).not.toHaveBeenCalled();
+  });
+
   it('sends the profile without password when the field is empty', async () => {
     await render();
     await type('username', 'bobby');

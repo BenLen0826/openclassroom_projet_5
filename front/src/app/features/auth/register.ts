@@ -23,7 +23,8 @@ export class Register {
   private readonly router = inject(Router);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    username: ['', [Validators.required, Validators.maxLength(50)]],
+    // `pattern(/\S/)` : un nom fait seulement d'espaces compte comme vide, comme @NotBlank côté back
+    username: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(50)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(255)]],
     password: ['', [Validators.required, passwordValidator()]],
   });
