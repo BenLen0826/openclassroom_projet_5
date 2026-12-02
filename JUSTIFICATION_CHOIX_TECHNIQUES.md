@@ -149,7 +149,8 @@ src/app/
 │   ├── topics/            # Liste des thèmes
 │   └── profile/           # Profil
 └── shared/
-    ├── components/        # Carte de thème, bouton retour…
+    ├── components/        # Carte de thème, carte d'article, commentaire, bouton retour
+    ├── forms/             # Messages de validation, lecture des erreurs du serveur
     └── validators/        # Validateur du mot de passe
 ```
 
@@ -211,7 +212,7 @@ Piste proposée : base relationnelle MySQL avec Spring Data JPA (préféré à S
 | JaCoCo · `@vitest/coverage-v8` | Couverture de code | [jacoco.org](https://www.jacoco.org/jacoco/trunk/doc/) · [vitest.dev/guide/coverage](https://vitest.dev/guide/coverage) | Mesurer la couverture (objectif ≥ 70 %) et produire les rapports | Outils de référence côté Java et côté Vitest ; seuil vérifié par Maven |
 | Cypress | Tests end-to-end | [docs.cypress.io](https://docs.cypress.io) | Tester le parcours complet dans un navigateur | Recommandé par les directives, interface de rejeu pas à pas (voir [Tests back-end et end-to-end](#tests-back-end-et-end-to-end)) |
 | Maven (wrapper) · Angular CLI · npm 11 | Outils de build | [maven.apache.org](https://maven.apache.org/guides/) · [angular.dev/tools/cli](https://angular.dev/tools/cli) | Compiler, tester et empaqueter le back et le front | Déjà en place, standards de chaque écosystème (voir [Outils de build et conventions](#outils-de-build-et-conventions)) |
-| Prettier · ESLint (`angular-eslint`) · SonarLint | Qualité et conventions de code | [prettier.io](https://prettier.io) · [github.com/angular-eslint](https://github.com/angular-eslint/angular-eslint) · [sonarsource.com/products/sonarlint](https://www.sonarsource.com/products/sonarlint/) | Formater et analyser le code automatiquement | Prettier déjà configuré ; ESLint est le linter officiel conseillé par Angular ; SonarLint cité par les directives (voir [Outils de build et conventions](#outils-de-build-et-conventions)) |
+| Prettier · ESLint (`angular-eslint`) | Qualité et conventions de code | [prettier.io](https://prettier.io) · [github.com/angular-eslint](https://github.com/angular-eslint/angular-eslint) | Formater et analyser le code automatiquement | Prettier déjà configuré ; ESLint est le linter officiel conseillé par Angular ; chacun vérifié par une commande (voir [Outils de build et conventions](#outils-de-build-et-conventions)) |
 | Git et GitHub, un seul repository | Gestion de code | [docs.github.com](https://docs.github.com) | Versionner le front et le back ensemble | Imposé par ORION |
 
 #### Avantages et inconvénients
@@ -243,7 +244,7 @@ Piste proposée : base relationnelle MySQL avec Spring Data JPA (préféré à S
 | JaCoCo / coverage-v8 | Rapports HTML lisibles, seuil bloquant possible | Une couverture élevée ne garantit pas des tests pertinents |
 | Cypress | Parcours utilisateur réel, rejeu visuel ; recommandé par les directives | Plus lent ; nécessite le front et le back lancés |
 | Maven / Angular CLI | Déjà en place, aucune installation (wrapper) | Configuration Maven verbeuse (XML) |
-| Prettier / ESLint / SonarLint | Style homogène et erreurs détectées dans l'IDE | Outils de développement à maintenir à jour (ex. alerte `npm audit` modérée dans la chaîne ESLint, sans impact sur l'application livrée) |
+| Prettier / ESLint | Style homogène ; erreurs détectées dans l'IDE et par une commande (`npm run lint`, `npm run format:check`) | Outils de développement à maintenir à jour (ex. alerte `npm audit` modérée dans la chaîne ESLint, sans impact sur l'application livrée) |
 | Git / GitHub, un seul repository | Historique partagé, revue par pull request ; front et back versionnés ensemble | Deux chaînes de build dans un même repository ; organisation des dossiers à garder rigoureuse |
 
 #### Choix des versions
@@ -483,7 +484,7 @@ L'état partagé du MVP est réduit : l'utilisateur connecté, ses abonnements (
 |-------------------------|-----------|
 | `AuthStore` | Utilisateur connecté, token |
 | `TopicStore` | Liste des thèmes, abonnements de l'utilisateur |
-| `PostStore` | Fil d'articles, sens du tri, article consulté |
+| `PostStore` | Fil d'articles et sens du tri, mémorisés pour le compte connecté |
 
 Chaque store est un service injectable (`providedIn: 'root'`) qui garde son état dans des `signal()` privés, l'expose en lecture seule (`asReadonly()`) et en valeurs calculées (`computed()`), et ne le modifie que par ses propres méthodes. Les appels HTTP restent dans des services dédiés (un par ressource de l'API), utilisés par les stores : les services communiquent avec l'API, les stores gèrent l'état (principe de responsabilité unique).
 
@@ -637,17 +638,17 @@ Les tests suivent les bonnes pratiques visées : nommage explicite, isolation, s
 
 #### Outils de build et conventions
 
-**Décision (11/11/2026) :** outils de build inchangés ; **Prettier** + **ESLint** côté front, **SonarLint** dans l'IDE.
+**Décision (11/11/2026, révisée le 02/12/2026) :** outils de build inchangés ; **Prettier** + **ESLint** côté front. SonarLint, d'abord prévu dans l'IDE, n'a laissé aucune trace d'analyse : il a été retiré de la liste des outils à la revue finale (décision de l'utilisateur).
 
 - **Build** : **Maven** avec le wrapper `mvnw` (aucune installation) côté back ; **Angular CLI** (builder esbuild) et **npm 11** côté front. Gradle n'apporterait rien et remettrait en cause le socle initial.
 
 | Sujet | Convention |
 |-------|------------|
-| Formatage front | Prettier (déjà configuré, `.prettierrc`) et `.editorconfig` |
+| Formatage front | Prettier (déjà configuré, `.prettierrc`) et `.editorconfig` ; vérifié par `npm run format:check` |
 | Analyse statique front | ESLint via `angular-eslint` (ajouté avec `ng add angular-eslint`, `npm run lint`), règles recommandées TypeScript, Angular et accessibilité des templates |
-| Style back | Conventions Java standard, formatage de l'IDE ; SonarLint dans l'IDE |
+| Style back | Conventions Java standard, formatage de l'IDE |
 | Langue | Code en anglais (classes, variables, endpoints) ; textes de l'interface, documentation et commits en français |
-| Javadoc | Services et méthodes publiques non évidentes |
+| Javadoc | Toutes les classes et tous les membres publics du back, vérifiée par `./mvnw javadoc:javadoc -Ddoclint=all` |
 | Commits et branches | `FRONT` / `BACK` / `PROJET : type - description` ; Gitflow `main` / `dev` / `feature/*` / `release/*` |
 
 #### Design patterns
@@ -667,7 +668,7 @@ Récapitulatif des patterns qui découlent des choix précédents.
 | **Guard** | Front : `authGuard`, `guestGuard` | Contrôler l'accès aux routes | S |
 | **Store** (état centralisé, flux unidirectionnel) | Front : services Angular avec signals (`AuthStore`, `TopicStore`, `PostStore`) | Une seule source de vérité par domaine ; les composants lisent l'état et appellent des méthodes | S |
 | **Observer** (réactivité) | Front : signals et `HttpClient` (Observables RxJS) | Mettre l'interface à jour automatiquement quand l'état change | — |
-| **Composants conteneurs / de présentation** | Front : pages de `features/` (conteneurs) et composants de `shared/` (présentation, `input()` / `output()`) | Réutiliser l'affichage (ex. carte de thème) sans dupliquer la logique | S, O |
+| **Composants conteneurs / de présentation** | Front : pages de `features/` (conteneurs) et composants de `shared/` (présentation : `input()` et projection de contenu `<ng-content>`) | Réutiliser l'affichage (ex. carte de thème) sans dupliquer la logique | S, O |
 
 #### Communication front-end / back-end
 
@@ -729,7 +730,7 @@ Chaque décision rejoint le tableau des choix une fois tranchée. La piste indiq
 - [x] **Documentation de l'API** : springdoc-openapi, tableau dans le README ; collection Postman en outil personnel, non livré (voir [Librairies back-end](#librairies-back-end)).
 - [x] **Design patterns** : récapitulatif (voir [Design patterns](#design-patterns)).
 - [x] **Communication front / back** : JSON, Bearer JWT, `ProblemDetail`, CORS (voir [Communication front-end / back-end](#communication-front-end--back-end)).
-- [x] **Conventions de code** : Prettier, ESLint, SonarLint, code en anglais, commits normés (voir [Outils de build et conventions](#outils-de-build-et-conventions)).
+- [x] **Conventions de code** : Prettier, ESLint, code en anglais, commits normés (voir [Outils de build et conventions](#outils-de-build-et-conventions)).
 
 ### 2.3 API et schémas de données
 
@@ -814,7 +815,7 @@ Toutes les routes sont préfixées par `/api`. 🔒 = JWT obligatoire (en-tête 
 | Code | Cas |
 |------|-----|
 | `400` | Validation échouée, avec la liste des erreurs par champ |
-| `401` | Token absent ou invalide ; identifiants incorrects à la connexion |
+| `401` | Identifiants incorrects à la connexion ; token absent, invalide ou expiré (dans ce cas, corps vide et en-tête `WWW-Authenticate`, pas de `ProblemDetail`) |
 | `404` | Thème ou article introuvable |
 | `409` | E-mail ou nom d'utilisateur déjà utilisé |
 
@@ -1160,7 +1161,7 @@ Le modèle (entités, relations, diagramme) et les endpoints sont décrits en [2
 | Utilisateur | Nom d'utilisateur | Obligatoire, 50 caractères au plus ; espaces autour retirés ; unique, sans tenir compte des majuscules | `VARCHAR(50)`, unique |
 | Utilisateur | E-mail | Obligatoire, format e-mail, 255 caractères au plus ; espaces autour retirés ; enregistré en minuscules ; unique | `VARCHAR(255)`, unique |
 | Utilisateur | Mot de passe | Obligatoire à l'inscription ; de 8 à 72 caractères (72 octets au plus, limite de BCrypt), dont au moins un chiffre, une minuscule, une majuscule et un caractère spécial ; facultatif dans le profil (vide = inchangé) | Haché en BCrypt, `VARCHAR(255)` |
-| Connexion | Identifiant | Obligatoire ; e-mail ou nom d'utilisateur, sans tenir compte des majuscules | — |
+| Connexion | Identifiant | Obligatoire, 255 caractères au plus ; e-mail ou nom d'utilisateur, sans tenir compte des majuscules | — |
 | Thème | Nom, description | Données de référence insérées au démarrage, jamais saisies par l'utilisateur | `VARCHAR(50)` unique, `VARCHAR(255)` |
 | Article | Thème | Obligatoire ; le thème doit exister (sinon `404`) | Clé étrangère |
 | Article | Titre | Obligatoire, 255 caractères au plus ; espaces autour retirés | `VARCHAR(255)` |

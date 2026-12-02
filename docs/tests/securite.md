@@ -1,6 +1,6 @@
 # Sécurité de MDD : cas de test
 
-Ce document liste les protections de l'application MDD et le test qui prouve chacune d'elles. Les rapports de test détaillés (couverture, résultats complets) font l'objet d'un livrable séparé.
+Ce document liste les protections de l'application MDD et le test qui prouve chacune d'elles. Les résultats complets et la couverture des tests sont dans le [rapport de tests](../../JUSTIFICATION_CHOIX_TECHNIQUES.md#31-stratégie-de-test) et l'[Annexe D](../../JUSTIFICATION_CHOIX_TECHNIQUES.md#annexe-d--rapports-de-couverture-et-de-tests).
 
 ## Principe
 
