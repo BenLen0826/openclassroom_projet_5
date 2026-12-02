@@ -73,6 +73,14 @@ Les identifiants de la base et la clé JWT sont lus dans des variables d'environ
 1. Copier `back/.env.example` en `back/.env` (ce fichier est ignoré par Git).
 2. Renseigner `DB_USERNAME`, `DB_PASSWORD` et `JWT_SECRET` (au moins 32 caractères).
 
+| Variable | Rôle | Valeur par défaut |
+|----------|------|-------------------|
+| `DB_URL` | Adresse JDBC de la base | `jdbc:mysql://localhost:3306/mdd` |
+| `DB_USERNAME`, `DB_PASSWORD` | Compte MySQL de l'API (`mdd_user`) | aucune (obligatoires) |
+| `JWT_SECRET` | Clé de signature des tokens, au moins 32 caractères : l'API refuse de démarrer sinon | aucune (obligatoire) |
+| `SERVER_PORT` | Port de l'API | `8080` |
+| `CORS_ALLOWED_ORIGIN` | Seule origine autorisée à appeler l'API (adresse du front) | `http://localhost:4200` |
+
 Une variable définie dans le système est prioritaire sur le fichier `.env`.
 
 ### Commandes (depuis `back/`)
@@ -141,6 +149,7 @@ L'URL de l'API est définie dans `src/environments/environment.development.ts` (
 | `npm test` | Lance les tests unitaires (Vitest) |
 | `npx ng test --watch=false --coverage` | Lance les tests une fois, génère le rapport de couverture `coverage/` et échoue si la couverture est inférieure à 70 % |
 | `npm run lint` | Analyse le code avec ESLint (TypeScript, Angular, accessibilité des templates) |
+| `npm run format:check` | Vérifie que le code respecte le formatage Prettier |
 | `npm run build` | Compile l'application dans `dist/` |
 | `npm run cypress:run` | Lance les tests end-to-end Cypress dans Chrome, sans interface (voir ci-dessous) |
 | `npm run cypress:open` | Ouvre l'interface de Cypress pour lancer et suivre les tests pas à pas |
@@ -169,3 +178,12 @@ Les tests créent de vrais comptes et articles. Ils utilisent donc une **API de 
 5. Lancer les tests, depuis `front/` : `npm run cypress:run` (ou `npm run cypress:open` pour les suivre pas à pas).
 
 ⚠️ Utiliser `spring-boot:test-run` et non `spring-boot:run` : ce dernier ne voit pas la configuration de test et se connecterait à la base MySQL.
+
+## Déploiement
+
+Le MVP est prévu pour un déploiement interne. Pour le construire et le lancer hors de l'environnement de développement :
+
+1. **Base de données** : créer la base et le compte avec `back/sql/init-database.sql` (voir [Base de données](#base-de-données)) ; Hibernate crée les tables au premier démarrage.
+2. **API** : depuis `back/`, `./mvnw clean package` produit `target/mdd-api-0.0.1-SNAPSHOT.jar` (les tests sont lancés pendant la construction). Le lancer avec `java -jar mdd-api-0.0.1-SNAPSHOT.jar` (Java 21), les variables de la [configuration](#configuration) étant définies dans l'environnement du serveur (`CORS_ALLOWED_ORIGIN` = adresse publique du front). Ne pas activer le profil `dev`.
+3. **Front** : renseigner l'adresse publique de l'API dans `front/src/environments/environment.ts` (`apiUrl`), puis `npm run build` depuis `front/`. Les fichiers à publier sont dans `front/dist/front/browser/` : les servir avec un serveur web (Nginx, Apache…) qui renvoie `index.html` pour toute adresse inconnue, afin que les routes d'Angular (`/posts`, `/topics`…) fonctionnent au rechargement.
+4. **Avant une ouverture au public** : voir les recommandations de la [revue technique](JUSTIFICATION_CHOIX_TECHNIQUES.md#recommandations) (HTTPS, limite des tentatives de connexion, en-tête CSP, Swagger réservé au profil `dev`) et la [conformité](JUSTIFICATION_CHOIX_TECHNIQUES.md#34-conformité-et-données-personnelles) (mentions légales, politique de confidentialité).
