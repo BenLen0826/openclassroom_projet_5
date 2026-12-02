@@ -6,7 +6,6 @@ import { Header } from './core/layout/header';
 @Component({
   imports: [RouterOutlet, Header],
   selector: 'app-root',
-  styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {}
