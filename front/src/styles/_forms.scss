@@ -1,0 +1,29 @@
+// Champs de formulaire : label au-dessus, champ bordé de violet, message d'erreur en dessous.
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: var(--input-height);
+  padding: var(--space-sm);
+  background: var(--color-background);
+  border: var(--border-width-md) solid var(--color-primary);
+  border-radius: var(--radius-sm);
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field ::placeholder {
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  color: var(--color-danger);
+}

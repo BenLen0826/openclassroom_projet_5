@@ -1,0 +1,91 @@
+@use 'breakpoints' as *;
+
+// Conteneur d'une page : largeur limitée et centrée.
+.page {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-md);
+
+  @include desktop {
+    padding: var(--space-xl);
+  }
+}
+
+// Formulaire centré (inscription, connexion, création d'un article, profil).
+.form-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: var(--form-max-width);
+  margin: 0 auto;
+
+  // Bouton d'envoi centré sous les champs (toutes les maquettes)
+  > .btn {
+    align-self: center;
+  }
+}
+
+// Pages faites d'un titre et d'un formulaire (inscription, connexion, création d'un article).
+// Mobile : flèche retour en haut à gauche, puis logo (comptes), titre et formulaire centrés.
+// Desktop : flèche dans la marge gauche, sur la ligne du titre centré ; formulaire dessous (maquette).
+.form-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-lg);
+
+  > app-back-link {
+    align-self: flex-start;
+  }
+
+  @include desktop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+
+    > app-back-link {
+      grid-area: 1 / 1;
+      justify-self: start;
+    }
+
+    > h1 {
+      grid-area: 1 / 2;
+      text-align: center;
+    }
+
+    > form {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// Grand logo au-dessus du titre en mobile ; en desktop, l'en-tête l'affiche déjà.
+.form-screen__logo {
+  width: 60%;
+  max-width: var(--form-max-width);
+
+  @include desktop {
+    display: none;
+  }
+}
+
+// Grille de cartes : une colonne en mobile, deux en desktop. `minmax(0, 1fr)` : une colonne
+// ne s'élargit jamais pour son contenu (les deux colonnes restent égales, la page ne déborde pas).
+.card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm);
+
+  @include desktop {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.separator {
+  width: 100%;
+  margin: var(--space-lg) 0;
+  border: 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
