@@ -35,7 +35,9 @@ L'interface Angular tourne dans le navigateur de l'utilisateur : n'importe qui p
 
 | Ce qui est vérifié | Pourquoi | Preuve |
 |--------------------|----------|--------|
-| Ni e-mail, ni mot de passe, ni token dans les logs (inscription, connexion réussie et refusée, article, e-mail déjà utilisé) | Quiconque lit les journaux du serveur y trouverait des données personnelles (RGPD) | Essai réel sur MySQL (25/11/2026) : aucune de ces valeurs dans la console de l'API |
+| Ni e-mail, ni mot de passe, ni token dans les logs : inscription, e-mail déjà utilisé, connexion réussie, refusée ou sur un compte inconnu | Quiconque lit les journaux du serveur y trouverait des données personnelles (RGPD) | `AuthControllerIntegrationTest` → `authentication_neverWritesPersonalDataToTheLogs` (console de l'API capturée pendant tout le parcours). Contrôle de détection : avec l'e-mail ajouté volontairement au log d'inscription, le test échoue |
+| Le message SQL brut d'une inscription en double (qui contient l'e-mail) n'est pas journalisé | Hibernate l'écrirait sinon dans les logs (`logging.level.org.hibernate.orm.jdbc.error=OFF`) | `UserRepositoryTest` → `duplicateEmail_isNeverWrittenToTheLogs` |
+| Une erreur inattendue ne renvoie au client qu'un message générique | La trace technique (classes, requêtes) aiderait un attaquant ; elle reste uniquement dans le log du serveur | `GlobalExceptionHandlerTest` → `handleUnexpected_returnsGenericMessageWithoutInternalDetail` ; essai réel sur MySQL (25/11/2026) : aucune donnée personnelle dans la console de l'API (article créé en plus du parcours ci-dessus) |
 
 ### Front-end
 

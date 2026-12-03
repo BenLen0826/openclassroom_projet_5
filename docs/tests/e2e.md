@@ -7,6 +7,7 @@ Les tests end-to-end pilotent un vrai navigateur (Chrome) sur l'application comp
 | Fonctionnalité | Cas de test | Fichier | Test |
 |----------------|-------------|---------|------|
 | Accueil | La page d'accueil s'affiche et mène à l'inscription | `home.cy.ts` | `propose de se connecter et de s'inscrire` |
+| Pages légales | Les mentions légales et la politique de confidentialité s'ouvrent sans connexion depuis le pied de page, et la flèche ramène à l'accueil | `home.cy.ts` | `sont accessibles sans connexion depuis le pied de page` |
 | Inscription | Un visiteur s'inscrit par le formulaire et arrive sur le fil | `auth.cy.ts` | `inscription par le formulaire : l'utilisateur arrive sur le fil` |
 | Connexion | Un utilisateur se connecte par son e-mail, puis par son nom d'utilisateur | `auth.cy.ts` | `connexion par e-mail, puis par nom d'utilisateur` |
 | Connexion | Un mauvais mot de passe est refusé avec un message | `auth.cy.ts` | `refuse un mauvais mot de passe avec un message` |

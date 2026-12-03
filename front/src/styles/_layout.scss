@@ -89,3 +89,15 @@
   border: 0;
   border-top: var(--border-width) solid var(--color-border);
 }
+
+// Coquille : le pied de page reste en bas de l'écran quand la page est courte.
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; // repli pour les navigateurs sans svh
+  min-height: 100svh;
+}
+
+main {
+  flex: 1;
+}

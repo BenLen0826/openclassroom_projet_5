@@ -1,0 +1,14 @@
+// Pied de page discret : petits liens soulignés, couleur du texte (le gris clair de la charte
+// n'atteint pas le contraste minimal pour un texte de cette taille).
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs) var(--space-md);
+  padding: var(--space-sm);
+  font-size: var(--font-size-card-body);
+
+  a {
+    text-decoration: underline;
+  }
+}
