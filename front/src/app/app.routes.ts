@@ -43,5 +43,14 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./features/profile/profile').then((m) => m.Profile),
   },
+  // Pages légales : publiques, sans garde (lisibles avec ou sans connexion)
+  {
+    path: 'legal-notice',
+    loadComponent: () => import('./features/legal/legal-notice').then((m) => m.LegalNotice),
+  },
+  {
+    path: 'privacy-policy',
+    loadComponent: () => import('./features/legal/privacy-policy').then((m) => m.PrivacyPolicy),
+  },
   { path: '**', redirectTo: '' },
 ];
