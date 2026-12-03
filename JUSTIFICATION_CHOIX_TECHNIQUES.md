@@ -836,7 +836,7 @@ Toutes les routes sont préfixées par `/api`. 🔒 = JWT obligatoire (en-tête 
 
 ### 3.1 Stratégie de test
 
-Rapport de tests de l'étape 7 : les outils ont été choisis à l'étape 2 (voir [Tests unitaires front-end](#tests-unitaires-front-end) et [Tests back-end et end-to-end](#tests-back-end-et-end-to-end)). Les tests sont écrits au fil de chaque fonctionnalité, souvent avant le code (TDD). Les résultats ci-dessous ont été mesurés le 25/11/2026, sur la branche `feature/rapports`.
+Rapport de tests de l'étape 7 : les outils ont été choisis à l'étape 2 (voir [Tests unitaires front-end](#tests-unitaires-front-end) et [Tests back-end et end-to-end](#tests-back-end-et-end-to-end)). Les tests sont écrits au fil de chaque fonctionnalité, souvent avant le code (TDD). Les résultats ci-dessous ont été mesurés le 25/11/2026 sur la branche `feature/rapports`, puis mis à jour le 03/12/2026 sur la branche `feature/pages-legales` (pages légales et test des logs ajoutés).
 
 **Résultats** : tous les tests passent (aucun échec, aucun test ignoré).
 
@@ -844,7 +844,7 @@ Rapport de tests de l'étape 7 : les outils ont été choisis à l'étape 2 (voi
 |--------------|-------------------|--------|-----------|
 | Test unitaire (front) | Vitest + jsdom, couverture `@vitest/coverage-v8` | Composants et pages (108 tests), stores (25), validateurs et messages des formulaires (20), services (12), intercepteur (8), guards (5) | **178 tests** dans 33 fichiers, tous verts |
 | Test unitaire (back) | JUnit Jupiter + Mockito, couverture JaCoCo | Services (règles métier), validateur du mot de passe, gestion des erreurs, configuration JWT, initialisation des thèmes | **75 tests**, sans démarrer Spring, tous verts |
-| Test d'intégration (back) | `@SpringBootTest` + MockMvc ; `@DataJpaTest` ; H2 en mémoire | Endpoints de bout en bout (statuts, validation, accès aux données) ; règles de sécurité (19 tests) ; requêtes des repositories ; démarrage de l'application et données de démonstration | **93 tests** (78 sur les endpoints, 10 sur les repositories, 5 sur le démarrage), tous verts |
+| Test d'intégration (back) | `@SpringBootTest` + MockMvc ; `@DataJpaTest` ; H2 en mémoire | Endpoints de bout en bout (statuts, validation, accès aux données) ; règles de sécurité (19 tests) ; requêtes des repositories ; démarrage de l'application et données de démonstration | **95 tests** (80 sur les endpoints, 10 sur les repositories, 5 sur le démarrage), tous verts |
 | Test e2e | Cypress 16, dans Chrome | Une spec par fonctionnalité : accueil et pages légales, inscription et connexion, abonnement, articles, commentaires, profil (voir le [plan de test e2e](docs/tests/e2e.md)) | **13 tests** dans 6 fichiers, tous verts |
 
 **Couverture** : l'objectif de 70 % est dépassé côté back et côté front.
@@ -852,7 +852,7 @@ Rapport de tests de l'étape 7 : les outils ont été choisis à l'étape 2 (voi
 | Partie | Lignes | Branches | Fonctions / méthodes | Seuil vérifié automatiquement |
 |--------|--------|----------|----------------------|-------------------------------|
 | Back (JaCoCo) | **96,9 %** (349 / 360) | 77,5 % (62 / 80) | 99,1 % | Oui : `./mvnw verify` échoue sous 70 % de lignes ou de branches couvertes (classe `MddApiApplication` exclue : elle ne fait que démarrer Spring) |
-| Front (Vitest, v8) | **98,0 %** (646 / 659) | 98,4 % (367 / 373) | 97,9 % (143 / 146) | Oui : `ng test --coverage` échoue sous 70 % (instructions, branches, fonctions ou lignes ; `coverageThresholds` dans `angular.json`) |
+| Front (Vitest, v8) | **98,2 %** (719 / 732) | 98,5 % (399 / 405) | 98,0 % (146 / 149) | Oui : `ng test --coverage` échoue sous 70 % (instructions, branches, fonctions ou lignes ; `coverageThresholds` dans `angular.json`) |
 
 **Outils** : JUnit et Cypress, recommandés par les directives, sont utilisés. Pour le front, **Vitest** remplace Jest : c'est le lanceur officiel d'Angular 22, et sa syntaxe est celle de Jest (écart justifié dans [Tests unitaires front-end](#tests-unitaires-front-end)).
 
@@ -1213,17 +1213,17 @@ Chaque protection est prouvée par un test : voir le [plan de test de sécurité
 
 ### Annexe D — Rapports de couverture et de tests
 
-Exports des rapports générés le 01/12/2026 sur la branche `feature/annexes`. Synthèse et analyse : [3.1 Stratégie de test](#31-stratégie-de-test). Les rapports HTML complets se régénèrent avec les commandes du README (`./mvnw clean verify`, `npx ng test --watch=false --coverage`).
+Exports des rapports générés le 03/12/2026 sur la branche `feature/pages-legales`. Synthèse et analyse : [3.1 Stratégie de test](#31-stratégie-de-test). Les rapports HTML complets se régénèrent avec les commandes du README (`./mvnw clean verify`, `npx ng test --watch=false --coverage`).
 
 #### D.1 Couverture du back-end (JaCoCo)
 
-168 tests (JUnit, Mockito, MockMvc), tous verts. Lignes : 349 / 360 (96,9 %) ; branches : 62 / 80 (77,5 %).
+170 tests (JUnit, Mockito, MockMvc), tous verts. Lignes : 349 / 360 (96,9 %) ; branches : 62 / 80 (77,5 %).
 
 <img src="docs/rapports/couverture-back-jacoco.png" alt="Rapport de couverture JaCoCo du back-end" width="900">
 
 #### D.2 Couverture du front-end (Vitest)
 
-169 tests dans 30 fichiers, tous verts. Lignes : 646 / 659 (98,0 %) ; branches : 367 / 373 (98,4 %).
+178 tests dans 33 fichiers, tous verts. Lignes : 719 / 732 (98,2 %) ; branches : 399 / 405 (98,5 %).
 
 <img src="docs/rapports/couverture-front-vitest.png" alt="Rapport de couverture Vitest du front-end" width="900">
 
