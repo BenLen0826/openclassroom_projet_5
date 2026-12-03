@@ -2,7 +2,7 @@
 
 | Auteur | Version | Date |
 |--------|---------|------|
-| Ben Len | 1.0.0 | 02/12/2026 |
+| Ben Len | 1.1.0 | 03/12/2026 |
 
 ## Sommaire
 
