@@ -5,8 +5,11 @@ import com.openclassrooms.mddapi.repository.UserRepository;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -30,6 +33,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@ExtendWith(OutputCaptureExtension.class)
 class AuthControllerIntegrationTest {
 
     private static final String PASSWORD = "Secret1!";
@@ -227,5 +231,27 @@ class AuthControllerIntegrationTest {
         // Act + Assert : la sécurité laisse passer, la route de contrôle n'existe pas
         mockMvc.perform(get("/api/protected-check").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isNotFound());
+    }
+
+    // --- Données personnelles dans les logs ---
+
+    @Test
+    void authentication_neverWritesPersonalDataToTheLogs(CapturedOutput output) throws Exception {
+        // Arrange
+        String email = "journal@mail.fr";
+        String wrongPassword = "Mauvais1!";
+
+        // Act : inscription, e-mail déjà utilisé, connexion réussie, connexion refusée, compte inconnu
+        register("journal", email, PASSWORD).andExpect(status().isCreated());
+        register("autre", email, PASSWORD).andExpect(status().isConflict());
+        String response = login(email, PASSWORD).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        String token = JsonPath.read(response, "$.token");
+        login(email, wrongPassword).andExpect(status().isUnauthorized());
+        login("inconnu@mail.fr", PASSWORD).andExpect(status().isUnauthorized());
+
+        // Assert : ni e-mail, ni mot de passe, ni token dans la console de l'API
+        assertThat(output.getAll())
+                .doesNotContain(email, "inconnu@mail.fr", PASSWORD, wrongPassword, token);
     }
 }
